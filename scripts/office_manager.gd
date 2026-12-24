@@ -31,6 +31,7 @@ func setup(manager: GameManager) -> void:
 	backgrounds = theme_data.get("backgrounds", {})
 	gm.upgrades_changed.connect(_on_upgrades_changed)
 	gm.decor_changed.connect(_on_decor_changed)
+	load_layout_override()
 	_refresh_all()
 	# Layout after Control has real size
 	call_deferred("_reposition_all")
@@ -306,3 +307,128 @@ func _notification(what: int) -> void:
 			if spawned_decor.has(id):
 				var pos: Dictionary = d.get("position", {"x": 0.5, "y": 0.5})
 				_place_node(spawned_decor[id], float(pos.get("x", 0.5)), float(pos.get("y", 0.5)), Vector2(64, 64))
+
+
+# ---------- Admin / layout editing ----------
+
+func get_layout_ids() -> Array:
+	var ids: Array = []
+	for id in layout.keys():
+		ids.append(id)
+	ids.sort()
+	return ids
+
+func get_item_layout(id: String) -> Dictionary:
+	if layout.has(id):
+		return layout[id].duplicate(true)
+	return {}
+
+func set_item_layout(id: String, x: float, y: float, scale: float) -> void:
+	if not layout.has(id):
+		layout[id] = {}
+	layout[id]["x"] = clampf(x, 0.0, 1.0)
+	layout[id]["y"] = clampf(y, 0.0, 1.0)
+	layout[id]["scale"] = clampf(scale, 0.15, 3.0)
+	# live apply
+	if spawned_items.has(id):
+		var conf: Dictionary = layout[id]
+		var node: Control = spawned_items[id]
+		var sc: float = float(conf.get("scale", 0.75))
+		var sz := Vector2(96, 96) * sc
+		node.size = sz
+		node.custom_minimum_size = sz
+		_place_node(node, float(conf.get("x", 0.5)), float(conf.get("y", 0.5)), sz)
+		if roam_nodes.has(id):
+			roam_nodes[id]["base_x"] = node.position.x
+	# decor keyed by same id sometimes
+	if spawned_decor.has(id):
+		var conf2: Dictionary = layout[id]
+		var node2: Control = spawned_decor[id]
+		var sc2: float = float(conf2.get("scale", 0.7))
+		var sz2 := Vector2(64, 64) * sc2
+		node2.size = sz2
+		node2.custom_minimum_size = sz2
+		_place_node(node2, float(conf2.get("x", 0.5)), float(conf2.get("y", 0.5)), sz2)
+
+func set_decor_layout(id: String, x: float, y: float, scale: float = 1.0) -> void:
+	# update theme_data decor_items position + local runtime
+	for d in theme_data.get("decor_items", []):
+		if d.get("id", "") == id:
+			d["position"] = {"x": clampf(x, 0.0, 1.0), "y": clampf(y, 0.0, 1.0)}
+			d["scale"] = clampf(scale, 0.15, 3.0)
+			break
+	if spawned_decor.has(id):
+		var node: Control = spawned_decor[id]
+		var sz := Vector2(64, 64) * clampf(scale, 0.15, 3.0)
+		node.size = sz
+		node.custom_minimum_size = sz
+		_place_node(node, x, y, sz)
+
+func export_layout_dict() -> Dictionary:
+	var out := {"office_layout": {}, "decor_positions": {}}
+	for id in layout.keys():
+		var c: Dictionary = layout[id]
+		out["office_layout"][id] = {
+			"x": float(c.get("x", 0.5)),
+			"y": float(c.get("y", 0.5)),
+			"scale": float(c.get("scale", 0.75))
+		}
+	for d in theme_data.get("decor_items", []):
+		var id: String = d.get("id", "")
+		var pos: Dictionary = d.get("position", {"x": 0.5, "y": 0.5})
+		out["decor_positions"][id] = {
+			"x": float(pos.get("x", 0.5)),
+			"y": float(pos.get("y", 0.5)),
+			"scale": float(d.get("scale", 1.0))
+		}
+	return out
+
+func save_layout_override() -> void:
+	var data := export_layout_dict()
+	var path := "user://office_layout_override.json"
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(data, "\t"))
+		f.close()
+
+func load_layout_override() -> void:
+	var path := "user://office_layout_override.json"
+	if not FileAccess.file_exists(path):
+		return
+	var f := FileAccess.open(path, FileAccess.READ)
+	if not f:
+		return
+	var txt := f.get_as_text()
+	f.close()
+	var json := JSON.new()
+	if json.parse(txt) != OK:
+		return
+	var data: Dictionary = json.data
+	var ol: Dictionary = data.get("office_layout", {})
+	for id in ol.keys():
+		if not layout.has(id):
+			layout[id] = {}
+		layout[id]["x"] = float(ol[id].get("x", layout[id].get("x", 0.5)))
+		layout[id]["y"] = float(ol[id].get("y", layout[id].get("y", 0.5)))
+		layout[id]["scale"] = float(ol[id].get("scale", layout[id].get("scale", 0.75)))
+	var dp: Dictionary = data.get("decor_positions", {})
+	for d in theme_data.get("decor_items", []):
+		var id: String = d.get("id", "")
+		if dp.has(id):
+			d["position"] = {"x": float(dp[id].get("x", 0.5)), "y": float(dp[id].get("y", 0.5))}
+			d["scale"] = float(dp[id].get("scale", 1.0))
+	_reposition_all()
+
+func admin_show_all_items() -> void:
+	# Spawn every layout item for positioning, even if not owned
+	for id in layout.keys():
+		if not spawned_items.has(id):
+			_spawn_item(id, layout[id])
+	for d in theme_data.get("decor_items", []):
+		var id: String = d.get("id", "")
+		if id != "" and not spawned_decor.has(id):
+			_spawn_decor(d)
+	_reposition_all()
+
+func get_layout_json_text() -> String:
+	return JSON.stringify(export_layout_dict(), "\t")

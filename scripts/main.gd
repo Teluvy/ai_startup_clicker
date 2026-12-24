@@ -28,6 +28,11 @@ var gm: GameManager
 var office_mgr: OfficeManager
 var floating_scene := preload("res://scenes/floating_text.tscn")
 var upgrade_item_scene := preload("res://scenes/upgrade_item.tscn")
+var admin_panel: Panel
+var admin_list: VBoxContainer
+var admin_open: bool = false
+var reset_btn: Button
+var admin_btn: Button
 
 const CODE_PARTICLES := ["{ }", "</>", "01", "=>", "fn", "&&", "||", "++", "AI", "OK"]
 
@@ -55,6 +60,8 @@ func _ready() -> void:
 
 	_apply_neobrutal_theme()
 	_apply_theme_ui()
+	_build_reset_button()
+	_build_admin_ui()
 	_rebuild_shop()
 	_rebuild_decor_shop()
 	_on_resource_changed(gm.resource_amount)
@@ -98,7 +105,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _do_click(local_pos: Vector2) -> void:
 	# Don't click-through when shop/decor/offline open
-	if shop_panel.visible or decor_panel.visible or offline_popup.visible:
+	if shop_panel.visible or decor_panel.visible or offline_popup.visible or admin_open:
 		return
 	gm.perform_click()
 	_spawn_click_feedback(local_pos)
@@ -283,9 +290,13 @@ func _toggle_decor() -> void:
 func _update_modal_layers() -> void:
 	# Office stays on WorldLayer(0); modals on ModalLayer(20) — always above.
 	# Also dim the world slightly when a shop is open.
-	var modal_open := shop_panel.visible or decor_panel.visible or offline_popup.visible
+	var modal_open := shop_panel.visible or decor_panel.visible or offline_popup.visible or admin_open
 	if office:
-		office.modulate = Color(0.55, 0.55, 0.6, 1.0) if modal_open else Color(1, 1, 1, 1)
+		# Keep office bright in admin so positions are visible
+		if admin_open:
+			office.modulate = Color(1, 1, 1, 1)
+		else:
+			office.modulate = Color(0.55, 0.55, 0.6, 1.0) if modal_open else Color(1, 1, 1, 1)
 
 func _rebuild_shop() -> void:
 	for c in shop_list.get_children():
@@ -431,3 +442,253 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
 		if gm:
 			gm.save_game()
+
+
+func _build_reset_button() -> void:
+	# Place under shop close button area — added to shop VBox
+	var vbox: VBoxContainer = $ModalLayer/ModalRoot/ShopPanel/Margin/VBox
+	reset_btn = Button.new()
+	reset_btn.name = "ResetButton"
+	reset_btn.text = "Сбросить прогресс"
+	reset_btn.custom_minimum_size = Vector2(0, 44)
+	# insert after CloseButton (index 1)
+	vbox.add_child(reset_btn)
+	vbox.move_child(reset_btn, 2)
+	var st := _make_flat(Color(0.85, 0.15, 0.2), 3, 8, Vector2(3, 3))
+	reset_btn.add_theme_stylebox_override("normal", st)
+	reset_btn.add_theme_stylebox_override("hover", _make_flat(Color(1.0, 0.25, 0.3), 3, 8, Vector2(3, 3)))
+	reset_btn.add_theme_color_override("font_color", Color(1, 1, 1))
+	reset_btn.pressed.connect(_on_reset_pressed)
+
+func _on_reset_pressed() -> void:
+	gm.reset_progress()
+	_update_shop_items()
+	_update_decor_items()
+	if reset_btn:
+		reset_btn.text = "Сброшено!"
+		get_tree().create_timer(1.0).timeout.connect(func():
+			if reset_btn:
+				reset_btn.text = "Сбросить прогресс"
+		)
+
+func _build_admin_ui() -> void:
+	# Admin button on bottom bar
+	var bar: HBoxContainer = $UILayer/UIRoot/BottomBar
+	admin_btn = Button.new()
+	admin_btn.text = "Admin"
+	admin_btn.custom_minimum_size = Vector2(100, 56)
+	bar.add_child(admin_btn)
+	admin_btn.add_theme_stylebox_override("normal", _make_flat(Color(0.35, 0.35, 0.45), 3, 8, Vector2(3, 3)))
+	admin_btn.add_theme_color_override("font_color", Color(1, 1, 1))
+	admin_btn.pressed.connect(_toggle_admin)
+
+	# Panel on modal layer
+	var modal_root: Control = $ModalLayer/ModalRoot
+	admin_panel = Panel.new()
+	admin_panel.visible = false
+	admin_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	admin_panel.offset_left = 12
+	admin_panel.offset_top = 60
+	admin_panel.offset_right = -12
+	admin_panel.offset_bottom = -12
+	modal_root.add_child(admin_panel)
+
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 10)
+	margin.add_theme_constant_override("margin_right", 10)
+	margin.add_theme_constant_override("margin_top", 10)
+	margin.add_theme_constant_override("margin_bottom", 10)
+	admin_panel.add_child(margin)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 8)
+	margin.add_child(vbox)
+
+	var title := Label.new()
+	title.text = "Admin — позиции иконок"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_color_override("font_color", Color(0.1, 0.11, 0.18))
+	vbox.add_child(title)
+
+	var hint := Label.new()
+	hint.text = "Двигай слайдеры — иконки двигаются сразу. Сохранить пишет user://office_layout_override.json"
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.add_theme_font_size_override("font_size", 12)
+	hint.add_theme_color_override("font_color", Color(0.3, 0.3, 0.35))
+	vbox.add_child(hint)
+
+	var btn_row := HBoxContainer.new()
+	btn_row.add_theme_constant_override("separation", 8)
+	vbox.add_child(btn_row)
+
+	var close_b := Button.new()
+	close_b.text = "Закрыть"
+	close_b.custom_minimum_size = Vector2(100, 40)
+	close_b.pressed.connect(_toggle_admin)
+	btn_row.add_child(close_b)
+
+	var show_all_b := Button.new()
+	show_all_b.text = "Показать все"
+	show_all_b.custom_minimum_size = Vector2(120, 40)
+	show_all_b.pressed.connect(func():
+		if office_mgr:
+			office_mgr.admin_show_all_items()
+			_rebuild_admin_list()
+	)
+	btn_row.add_child(show_all_b)
+
+	var save_b := Button.new()
+	save_b.text = "Сохранить"
+	save_b.custom_minimum_size = Vector2(110, 40)
+	save_b.pressed.connect(func():
+		if office_mgr:
+			office_mgr.save_layout_override()
+			save_b.text = "OK ✓"
+			get_tree().create_timer(0.8).timeout.connect(func(): save_b.text = "Сохранить")
+	)
+	btn_row.add_child(save_b)
+
+	var copy_b := Button.new()
+	copy_b.text = "Копировать JSON"
+	copy_b.custom_minimum_size = Vector2(140, 40)
+	copy_b.pressed.connect(func():
+		if office_mgr:
+			DisplayServer.clipboard_set(office_mgr.get_layout_json_text())
+			copy_b.text = "В буфере"
+			get_tree().create_timer(0.8).timeout.connect(func(): copy_b.text = "Копировать JSON")
+	)
+	btn_row.add_child(copy_b)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_child(scroll)
+
+	admin_list = VBoxContainer.new()
+	admin_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	admin_list.add_theme_constant_override("separation", 10)
+	scroll.add_child(admin_list)
+
+func _toggle_admin() -> void:
+	admin_open = not admin_open
+	admin_panel.visible = admin_open
+	if admin_open:
+		shop_panel.visible = false
+		decor_panel.visible = false
+		if office_mgr:
+			office_mgr.admin_show_all_items()
+		_rebuild_admin_list()
+		admin_panel.add_theme_stylebox_override("panel", _make_flat(Color(0.96, 0.94, 0.91), 4, 12, Vector2(4, 4)))
+	_update_modal_layers()
+
+func _rebuild_admin_list() -> void:
+	if not admin_list or not office_mgr:
+		return
+	for c in admin_list.get_children():
+		c.queue_free()
+	# Office layout items
+	var header1 := Label.new()
+	header1.text = "Персонажи и предметы"
+	header1.add_theme_font_size_override("font_size", 16)
+	header1.add_theme_color_override("font_color", Color(0.1, 0.11, 0.18))
+	admin_list.add_child(header1)
+	for id in office_mgr.get_layout_ids():
+		admin_list.add_child(_make_admin_row(id, false))
+	# Decor
+	var header2 := Label.new()
+	header2.text = "Декор"
+	header2.add_theme_font_size_override("font_size", 16)
+	header2.add_theme_color_override("font_color", Color(0.1, 0.11, 0.18))
+	admin_list.add_child(header2)
+	for d in gm.decor_def:
+		var id: String = d.get("id", "")
+		if id != "":
+			admin_list.add_child(_make_admin_row(id, true, d))
+
+func _make_admin_row(id: String, is_decor: bool, decor_def: Dictionary = {}) -> PanelContainer:
+	var panel := PanelContainer.new()
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(1, 1, 1, 0.95)
+	st.border_color = Color(0, 0, 0)
+	st.set_border_width_all(2)
+	st.set_corner_radius_all(6)
+	panel.add_theme_stylebox_override("panel", st)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 8)
+	margin.add_theme_constant_override("margin_right", 8)
+	margin.add_theme_constant_override("margin_top", 6)
+	margin.add_theme_constant_override("margin_bottom", 6)
+	panel.add_child(margin)
+
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	margin.add_child(v)
+
+	var name_l := Label.new()
+	name_l.text = id
+	name_l.add_theme_font_size_override("font_size", 14)
+	name_l.add_theme_color_override("font_color", Color(0.1, 0.11, 0.18))
+	v.add_child(name_l)
+
+	var x0 := 0.5
+	var y0 := 0.5
+	var s0 := 0.75
+	if is_decor:
+		var pos: Dictionary = decor_def.get("position", {})
+		x0 = float(pos.get("x", 0.5))
+		y0 = float(pos.get("y", 0.5))
+		s0 = float(decor_def.get("scale", 1.0))
+	else:
+		var conf: Dictionary = office_mgr.get_item_layout(id)
+		x0 = float(conf.get("x", 0.5))
+		y0 = float(conf.get("y", 0.5))
+		s0 = float(conf.get("scale", 0.75))
+
+	var val_l := Label.new()
+	val_l.add_theme_font_size_override("font_size", 12)
+	val_l.add_theme_color_override("font_color", Color(0.25, 0.25, 0.3))
+	val_l.text = "x=%.2f  y=%.2f  scale=%.2f" % [x0, y0, s0]
+	v.add_child(val_l)
+
+	var sx := _make_slider(0.0, 1.0, 0.01, x0)
+	var sy := _make_slider(0.0, 1.0, 0.01, y0)
+	var ss := _make_slider(0.2, 2.5, 0.05, s0)
+	v.add_child(_labeled("X", sx))
+	v.add_child(_labeled("Y", sy))
+	v.add_child(_labeled("Scale", ss))
+
+	var apply := func():
+		var xv: float = sx.value
+		var yv: float = sy.value
+		var sv: float = ss.value
+		val_l.text = "x=%.2f  y=%.2f  scale=%.2f" % [xv, yv, sv]
+		if is_decor:
+			office_mgr.set_decor_layout(id, xv, yv, sv)
+		else:
+			office_mgr.set_item_layout(id, xv, yv, sv)
+	sx.value_changed.connect(func(_v): apply.call())
+	sy.value_changed.connect(func(_v): apply.call())
+	ss.value_changed.connect(func(_v): apply.call())
+	return panel
+
+func _make_slider(mn: float, mx: float, step: float, val: float) -> HSlider:
+	var s := HSlider.new()
+	s.min_value = mn
+	s.max_value = mx
+	s.step = step
+	s.value = val
+	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s.custom_minimum_size = Vector2(0, 24)
+	return s
+
+func _labeled(title: String, slider: HSlider) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	var l := Label.new()
+	l.text = title
+	l.custom_minimum_size = Vector2(48, 0)
+	l.add_theme_color_override("font_color", Color(0.15, 0.15, 0.2))
+	h.add_child(l)
+	h.add_child(slider)
+	return h
