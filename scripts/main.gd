@@ -1,28 +1,28 @@
 extends Control
 
-@onready var resource_label: Label = $TopBar/ResourcePanel/Margin/ResourceLabel
-@onready var resource_panel: PanelContainer = $TopBar/ResourcePanel
-@onready var click_stat_label: Label = $Stats/ClickStat
-@onready var passive_stat_label: Label = $Stats/PassiveStat
-@onready var shop_button: Button = $BottomBar/ShopButton
-@onready var decor_button: Button = $BottomBar/DecorButton
-@onready var shop_panel: Panel = $ShopPanel
-@onready var shop_list: VBoxContainer = $ShopPanel/Margin/VBox/Scroll/UpgradeList
-@onready var shop_title: Label = $ShopPanel/Margin/VBox/Title
-@onready var close_shop_btn: Button = $ShopPanel/Margin/VBox/CloseButton
-@onready var decor_panel: Panel = $DecorPanel
-@onready var decor_list: VBoxContainer = $DecorPanel/Margin/VBox/Scroll/DecorList
-@onready var decor_title: Label = $DecorPanel/Margin/VBox/Title
-@onready var close_decor_btn: Button = $DecorPanel/Margin/VBox/CloseButton
-@onready var offline_popup: Panel = $OfflinePopup
-@onready var offline_title: Label = $OfflinePopup/Margin/VBox/Title
-@onready var offline_text: Label = $OfflinePopup/Margin/VBox/Text
-@onready var offline_ok: Button = $OfflinePopup/Margin/VBox/OkButton
-@onready var floating_container: Control = $FloatingTexts
-@onready var particles_container: Control = $ClickParticles
-@onready var theme_label: Label = $TopBar/ThemeLabel
-@onready var office: Control = $Office
-@onready var click_hint: Label = $ClickHint
+@onready var resource_label: Label = $UILayer/UIRoot/TopBar/ResourcePanel/Margin/ResourceLabel
+@onready var resource_panel: PanelContainer = $UILayer/UIRoot/TopBar/ResourcePanel
+@onready var click_stat_label: Label = $UILayer/UIRoot/Stats/ClickStat
+@onready var passive_stat_label: Label = $UILayer/UIRoot/Stats/PassiveStat
+@onready var shop_button: Button = $UILayer/UIRoot/BottomBar/ShopButton
+@onready var decor_button: Button = $UILayer/UIRoot/BottomBar/DecorButton
+@onready var shop_panel: Panel = $ModalLayer/ModalRoot/ShopPanel
+@onready var shop_list: VBoxContainer = $ModalLayer/ModalRoot/ShopPanel/Margin/VBox/Scroll/UpgradeList
+@onready var shop_title: Label = $ModalLayer/ModalRoot/ShopPanel/Margin/VBox/Title
+@onready var close_shop_btn: Button = $ModalLayer/ModalRoot/ShopPanel/Margin/VBox/CloseButton
+@onready var decor_panel: Panel = $ModalLayer/ModalRoot/DecorPanel
+@onready var decor_list: VBoxContainer = $ModalLayer/ModalRoot/DecorPanel/Margin/VBox/Scroll/DecorList
+@onready var decor_title: Label = $ModalLayer/ModalRoot/DecorPanel/Margin/VBox/Title
+@onready var close_decor_btn: Button = $ModalLayer/ModalRoot/DecorPanel/Margin/VBox/CloseButton
+@onready var offline_popup: Panel = $ModalLayer/ModalRoot/OfflinePopup
+@onready var offline_title: Label = $ModalLayer/ModalRoot/OfflinePopup/Margin/VBox/Title
+@onready var offline_text: Label = $ModalLayer/ModalRoot/OfflinePopup/Margin/VBox/Text
+@onready var offline_ok: Button = $ModalLayer/ModalRoot/OfflinePopup/Margin/VBox/OkButton
+@onready var floating_container: Control = $UILayer/UIRoot/FloatingTexts
+@onready var particles_container: Control = $UILayer/UIRoot/ClickParticles
+@onready var theme_label: Label = $UILayer/UIRoot/TopBar/ThemeLabel
+@onready var office: Control = $WorldLayer/Office
+@onready var click_hint: Label = $UILayer/UIRoot/ClickHint
 
 var gm: GameManager
 var office_mgr: OfficeManager
@@ -48,7 +48,10 @@ func _ready() -> void:
 	close_shop_btn.pressed.connect(_toggle_shop)
 	decor_button.pressed.connect(_toggle_decor)
 	close_decor_btn.pressed.connect(_toggle_decor)
-	offline_ok.pressed.connect(func(): offline_popup.hide())
+	offline_ok.pressed.connect(func():
+		offline_popup.hide()
+		_update_modal_layers()
+	)
 
 	_apply_neobrutal_theme()
 	_apply_theme_ui()
@@ -268,12 +271,21 @@ func _toggle_shop() -> void:
 	if shop_panel.visible:
 		decor_panel.visible = false
 		_update_shop_items()
+	_update_modal_layers()
 
 func _toggle_decor() -> void:
 	decor_panel.visible = not decor_panel.visible
 	if decor_panel.visible:
 		shop_panel.visible = false
 		_update_decor_items()
+	_update_modal_layers()
+
+func _update_modal_layers() -> void:
+	# Office stays on WorldLayer(0); modals on ModalLayer(20) — always above.
+	# Also dim the world slightly when a shop is open.
+	var modal_open := shop_panel.visible or decor_panel.visible or offline_popup.visible
+	if office:
+		office.modulate = Color(0.55, 0.55, 0.6, 1.0) if modal_open else Color(1, 1, 1, 1)
 
 func _rebuild_shop() -> void:
 	for c in shop_list.get_children():
@@ -413,6 +425,7 @@ func _on_offline_earnings(amount: float) -> void:
 	var template: String = gm.get_ui_text("offline_popup_text", "Ваша команда написала {amount} строк кода!")
 	offline_text.text = template.format({"amount": NumberFormatter.format(amount)})
 	offline_popup.show()
+	_update_modal_layers()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:

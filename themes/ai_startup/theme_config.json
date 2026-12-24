@@ -184,8 +184,8 @@
       "icon": "res://themes/ai_startup/sprites/plant.png",
       "sprite": "res://themes/ai_startup/sprites/plant.png",
       "position": {
-        "x": 0.08,
-        "y": 0.62
+        "x": 0.15,
+        "y": 0.75
       },
       "animation": "sway"
     },
@@ -197,8 +197,8 @@
       "icon": "res://themes/ai_startup/sprites/whiteboard.png",
       "sprite": "res://themes/ai_startup/sprites/whiteboard.png",
       "position": {
-        "x": 0.9,
-        "y": 0.32
+        "x": 0.5,
+        "y": 0.25
       },
       "animation": "static"
     },
@@ -210,8 +210,8 @@
       "icon": "res://themes/ai_startup/sprites/server.png",
       "sprite": "res://themes/ai_startup/sprites/server.png",
       "position": {
-        "x": 0.92,
-        "y": 0.72
+        "x": 0.9,
+        "y": 0.65
       },
       "animation": "blink"
     },
@@ -223,8 +223,8 @@
       "icon": "res://themes/ai_startup/sprites/rolex.png",
       "sprite": "res://themes/ai_startup/sprites/rolex.png",
       "position": {
-        "x": 0.9,
-        "y": 0.2
+        "x": 0.85,
+        "y": 0.3
       },
       "animation": "static"
     },
@@ -237,9 +237,23 @@
       "sprite": "res://themes/ai_startup/sprites/tesla.png",
       "position": {
         "x": 0.5,
-        "y": 0.9
+        "y": 0.4
       },
       "animation": "static"
+    },
+    {
+      "id": "plant_big",
+      "name": "Большой кактус",
+      "description": "Правый угол у пола",
+      "cost": 2500,
+      "icon": "res://themes/ai_startup/sprites/plant.png",
+      "sprite": "res://themes/ai_startup/sprites/plant.png",
+      "position": {
+        "x": 0.85,
+        "y": 0.75
+      },
+      "animation": "sway",
+      "z": 2
     }
   ],
   "ui_texts": {
@@ -268,31 +282,10 @@
     "text_light": "#F5F0E8"
   },
   "office_layout": {
-    "keyboard_item": {
-      "x": 0.5,
-      "y": 0.58,
-      "scale": 0.55,
-      "icon": "res://themes/ai_startup/sprites/keyboard.png",
-      "z": 2
-    },
-    "coffee_item": {
-      "x": 0.12,
-      "y": 0.55,
-      "scale": 0.55,
-      "icon": "res://themes/ai_startup/sprites/coffee.png",
-      "z": 2
-    },
-    "ide_item": {
-      "x": 0.88,
-      "y": 0.55,
-      "scale": 0.5,
-      "icon": "res://themes/ai_startup/sprites/ide.png",
-      "z": 2
-    },
     "junior_char": {
-      "x": 0.22,
-      "y": 0.68,
-      "scale": 0.75,
+      "x": 0.37,
+      "y": 0.55,
+      "scale": 1,
       "icon": "res://themes/ai_startup/sprites/junior.png",
       "poses": [
         "res://themes/ai_startup/sprites/characters/junior/pose_0.png",
@@ -305,9 +298,9 @@
       "z": 5
     },
     "middle_char": {
-      "x": 0.42,
-      "y": 0.67,
-      "scale": 0.75,
+      "x": 0.85,
+      "y": 0.5,
+      "scale": 0.85,
       "icon": "res://themes/ai_startup/sprites/middle.png",
       "poses": [
         "res://themes/ai_startup/sprites/characters/middle/pose_0.png",
@@ -320,9 +313,9 @@
       "z": 5
     },
     "senior_char": {
-      "x": 0.62,
-      "y": 0.68,
-      "scale": 0.75,
+      "x": 0.24,
+      "y": 0.45,
+      "scale": 0.85,
       "icon": "res://themes/ai_startup/sprites/senior.png",
       "poses": [
         "res://themes/ai_startup/sprites/characters/senior/pose_0.png",
@@ -332,12 +325,12 @@
       ],
       "idle": true,
       "pose_fps": 2.0,
-      "z": 5
+      "z": 4
     },
     "devops_char": {
-      "x": 0.12,
-      "y": 0.74,
-      "scale": 0.7,
+      "x": 0.5,
+      "y": 0.45,
+      "scale": 0.8,
       "icon": "res://themes/ai_startup/sprites/devops.png",
       "poses": [
         "res://themes/ai_startup/sprites/characters/devops/pose_0.png",
@@ -347,12 +340,12 @@
       ],
       "idle": true,
       "pose_fps": 2.8,
-      "z": 6
+      "z": 4
     },
     "qa_char": {
-      "x": 0.32,
-      "y": 0.75,
-      "scale": 0.7,
+      "x": 0.5,
+      "y": 0.4,
+      "scale": 0.8,
       "icon": "res://themes/ai_startup/sprites/qa.png",
       "poses": [
         "res://themes/ai_startup/sprites/characters/qa/pose_0.png",
@@ -362,12 +355,12 @@
       ],
       "idle": true,
       "pose_fps": 2.2,
-      "z": 6
+      "z": 4
     },
     "pm_char": {
-      "x": 0.78,
-      "y": 0.62,
-      "scale": 0.7,
+      "x": 0.85,
+      "y": 0.45,
+      "scale": 0.8,
       "icon": "res://themes/ai_startup/sprites/pm.png",
       "poses": [
         "res://themes/ai_startup/sprites/characters/pm/pose_0.png",
@@ -381,8 +374,8 @@
     },
     "teamlead_char": {
       "x": 0.5,
-      "y": 0.52,
-      "scale": 0.72,
+      "y": 0.35,
+      "scale": 0.82,
       "icon": "res://themes/ai_startup/sprites/teamlead.png",
       "poses": [
         "res://themes/ai_startup/sprites/characters/teamlead/pose_0.png",
@@ -395,9 +388,9 @@
       "z": 3
     },
     "cto_char": {
-      "x": 0.85,
-      "y": 0.48,
-      "scale": 0.78,
+      "x": 0.5,
+      "y": 0.3,
+      "scale": 0.88,
       "icon": "res://themes/ai_startup/sprites/cto.png",
       "poses": [
         "res://themes/ai_startup/sprites/characters/cto/pose_0.png",
@@ -411,8 +404,8 @@
     },
     "ai_robot": {
       "x": 0.18,
-      "y": 0.82,
-      "scale": 0.65,
+      "y": 0.7,
+      "scale": 0.7,
       "icon": "res://themes/ai_startup/sprites/ai.png",
       "poses": [
         "res://themes/ai_startup/sprites/characters/ai/pose_0.png",
@@ -423,7 +416,28 @@
       "idle": true,
       "pose_fps": 3.5,
       "roam": true,
-      "z": 7
+      "z": 6
+    },
+    "keyboard_item": {
+      "x": 0.5,
+      "y": 0.58,
+      "scale": 0.45,
+      "icon": "res://themes/ai_startup/sprites/keyboard.png",
+      "z": 2
+    },
+    "coffee_item": {
+      "x": 0.26,
+      "y": 0.56,
+      "scale": 0.55,
+      "icon": "res://themes/ai_startup/sprites/coffee.png",
+      "z": 2
+    },
+    "ide_item": {
+      "x": 0.72,
+      "y": 0.52,
+      "scale": 0.45,
+      "icon": "res://themes/ai_startup/sprites/ide.png",
+      "z": 2
     }
   },
   "backgrounds": {

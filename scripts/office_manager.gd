@@ -199,7 +199,7 @@ func _spawn_item(office_id: String, conf: Dictionary) -> void:
 	tr.custom_minimum_size = size
 	tr.size = size
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tr.z_index = int(conf.get("z", 0))
+	tr.z_index = mini(int(conf.get("z", 0)), 20)  # stay under UI (z>=50)
 	items_layer.add_child(tr)
 	spawned_items[office_id] = tr
 	pose_textures[office_id] = frames
@@ -225,13 +225,13 @@ func _spawn_item(office_id: String, conf: Dictionary) -> void:
 		roam_nodes[office_id] = {"node": tr, "base_x": tr.position.x, "t": randf() * TAU}
 
 func _place_node(node: Control, nx: float, ny: float, sprite_size: Vector2) -> void:
-	# Use office (this Control) size — NOT the sprite size (that pinned everyone to top-left)
-	var area := self.size
-	if area.x < 1.0 or area.y < 1.0:
-		area = get_viewport_rect().size
+	# Prefer real control size; fallback to viewport (CanvasLayer-safe)
+	var area := size
+	if area.x < 2.0 or area.y < 2.0:
+		area = get_viewport().get_visible_rect().size
 	node.position = Vector2(
-		area.x * nx - sprite_size.x * 0.5,
-		area.y * ny - sprite_size.y * 0.5
+		area.x * clampf(nx, 0.0, 1.0) - sprite_size.x * 0.5,
+		area.y * clampf(ny, 0.0, 1.0) - sprite_size.y * 0.5
 	)
 
 func _despawn_item(office_id: String) -> void:
@@ -275,7 +275,7 @@ func _spawn_decor(def: Dictionary) -> void:
 	tr.custom_minimum_size = size
 	tr.size = size
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tr.z_index = 1
+	tr.z_index = mini(int(def.get("z", 1)), 20)
 	var pos: Dictionary = def.get("position", {"x": 0.5, "y": 0.5})
 	decor_layer.add_child(tr)
 	spawned_decor[def.get("id", "")] = tr

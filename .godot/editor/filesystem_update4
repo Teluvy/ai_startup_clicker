@@ -7,3 +7,4 @@ res://scripts/number_formatter.gd
 res://scripts/office_manager.gd
 res://scripts/save_system.gd
 res://scripts/upgrade_item.gd
+res://scenes/main.tscn
