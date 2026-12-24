@@ -1,0 +1,218 @@
+{
+  "theme_name": "AI Startup Simulator",
+  "resource_name": "Код",
+  "resource_icon": "res://themes/ai_startup/sprites/code_icon.png",
+
+  "click_button": {
+    "text": "Написать код",
+    "icon": "res://themes/ai_startup/sprites/laptop.png",
+    "base_value": 1.0,
+    "sound": ""
+  },
+
+  "upgrades": [
+    {
+      "id": "keyboard",
+      "name": "Мех. клавиатура",
+      "description": "Свайпы по клавишам звучат как музыка",
+      "icon": "res://themes/ai_startup/sprites/keyboard.png",
+      "type": "active",
+      "base_cost": 10,
+      "cost_multiplier": 1.15,
+      "value_per_level": 1.0,
+      "max_level": 100,
+      "category": "tools",
+      "office_item": "keyboard_item"
+    },
+    {
+      "id": "coffee_machine",
+      "name": "Кофемашина",
+      "description": "+2 к коду за клик",
+      "icon": "res://themes/ai_startup/sprites/coffee.png",
+      "type": "active",
+      "base_cost": 250,
+      "cost_multiplier": 1.18,
+      "value_per_level": 2.0,
+      "max_level": 50,
+      "category": "tools",
+      "office_item": "coffee_item"
+    },
+    {
+      "id": "junior",
+      "name": "Джун-разработчик",
+      "description": "Гуглит всё на StackOverflow",
+      "icon": "res://themes/ai_startup/sprites/junior.png",
+      "type": "passive",
+      "base_cost": 50,
+      "cost_multiplier": 1.20,
+      "value_per_level": 0.5,
+      "max_level": 50,
+      "category": "team",
+      "office_item": "junior_char",
+      "visual_tier": 1
+    },
+    {
+      "id": "middle",
+      "name": "Мидл-разработчик",
+      "description": "Пишет код, который не стыдно показать",
+      "icon": "res://themes/ai_startup/sprites/middle.png",
+      "type": "passive",
+      "base_cost": 600,
+      "cost_multiplier": 1.22,
+      "value_per_level": 3.0,
+      "max_level": 40,
+      "category": "team",
+      "office_item": "middle_char",
+      "visual_tier": 2
+    },
+    {
+      "id": "senior",
+      "name": "Сеньор-разработчик",
+      "description": "Отказался от встреч, пишет код в наушниках",
+      "icon": "res://themes/ai_startup/sprites/senior.png",
+      "type": "passive",
+      "base_cost": 8000,
+      "cost_multiplier": 1.25,
+      "value_per_level": 15.0,
+      "max_level": 30,
+      "category": "team",
+      "office_item": "senior_char",
+      "visual_tier": 3
+    },
+    {
+      "id": "devops",
+      "name": "DevOps-инженер",
+      "description": "Деплоит в пятницу. Бесстрашный.",
+      "icon": "res://themes/ai_startup/sprites/devops.png",
+      "type": "passive",
+      "base_cost": 50000,
+      "cost_multiplier": 1.28,
+      "value_per_level": 80.0,
+      "max_level": 25,
+      "category": "infra",
+      "office_item": "devops_char",
+      "visual_tier": 4
+    },
+    {
+      "id": "qa",
+      "name": "QA-инженер",
+      "description": "Находит баги раньше, чем вы их напишете",
+      "icon": "res://themes/ai_startup/sprites/qa.png",
+      "type": "passive",
+      "base_cost": 300000,
+      "cost_multiplier": 1.30,
+      "value_per_level": 400.0,
+      "max_level": 20,
+      "category": "infra",
+      "office_item": "qa_char",
+      "visual_tier": 5
+    },
+    {
+      "id": "product_manager",
+      "name": "Продакт-менеджер",
+      "description": "Двигает фичи по Jira-доске",
+      "icon": "res://themes/ai_startup/sprites/pm.png",
+      "type": "passive",
+      "base_cost": 2000000,
+      "cost_multiplier": 1.32,
+      "value_per_level": 2000.0,
+      "max_level": 15,
+      "category": "management",
+      "office_item": "pm_char",
+      "visual_tier": 6
+    },
+    {
+      "id": "teamlead",
+      "name": "Тимлид",
+      "description": "Проводит стендапы и разблокирует команду",
+      "icon": "res://themes/ai_startup/sprites/teamlead.png",
+      "type": "passive",
+      "base_cost": 15000000,
+      "cost_multiplier": 1.35,
+      "value_per_level": 10000.0,
+      "max_level": 10,
+      "category": "management",
+      "office_item": "teamlead_char",
+      "visual_tier": 7
+    },
+    {
+      "id": "cto",
+      "name": "CTO",
+      "description": "Принимает архитектурные решения в душе",
+      "icon": "res://themes/ai_startup/sprites/cto.png",
+      "type": "passive",
+      "base_cost": 100000000,
+      "cost_multiplier": 1.40,
+      "value_per_level": 50000.0,
+      "max_level": 7,
+      "category": "management",
+      "office_item": "cto_char",
+      "visual_tier": 8
+    },
+    {
+      "id": "ai_assistant",
+      "name": "ИИ-ассистент",
+      "description": "Пишет код за вас. Пока что.",
+      "icon": "res://themes/ai_startup/sprites/ai.png",
+      "type": "passive",
+      "base_cost": 1000000000,
+      "cost_multiplier": 1.50,
+      "value_per_level": 250000.0,
+      "max_level": 5,
+      "category": "ai",
+      "office_item": "ai_robot",
+      "visual_tier": 9
+    },
+    {
+      "id": "ide",
+      "name": "Автодополнение IDE",
+      "description": "+5 к коду за клик",
+      "icon": "res://themes/ai_startup/sprites/ide.png",
+      "type": "active",
+      "base_cost": 1200,
+      "cost_multiplier": 1.20,
+      "value_per_level": 5.0,
+      "max_level": 50,
+      "category": "tools",
+      "office_item": "ide_item"
+    }
+  ],
+
+  "decor_items": [
+    {
+      "id": "plant",
+      "name": "Кактус",
+      "description": "Выживает даже без полива",
+      "cost": 500,
+      "icon": "res://themes/ai_startup/sprites/plant.png",
+      "sprite": "res://themes/ai_startup/sprites/plant.png"
+    }
+  ],
+
+  "ui_texts": {
+    "offline_popup_title": "Пока вас не было...",
+    "offline_popup_text": "Ваша команда написала {amount} строк кода!",
+    "shop_title": "Улучшения",
+    "buy_button": "Купить",
+    "resource_label": "{amount} {name}",
+    "click_stat": "+{value} за клик",
+    "passive_stat": "+{value}/сек",
+    "category_tools": "Инструменты",
+    "category_team": "Команда",
+    "category_infra": "Инфра",
+    "category_management": "Менеджмент",
+    "category_ai": "ИИ"
+  },
+
+  "style": {
+    "bg_light": "#F5F0E8",
+    "bg_dark": "#1A1B2E",
+    "accent1": "#3D5AFE",
+    "accent2": "#00E676",
+    "accent3": "#FFD600",
+    "accent4": "#FF3D71",
+    "outline": "#000000",
+    "text_dark": "#1A1B2E",
+    "text_light": "#F5F0E8"
+  }
+}

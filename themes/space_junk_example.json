@@ -1,0 +1,58 @@
+{
+  "theme_name": "Space Junk Collector",
+  "resource_name": "Металлолом",
+  "resource_icon": "res://themes/ai_startup/sprites/code_icon.png",
+
+  "click_button": {
+    "text": "Собрать мусор",
+    "icon": "",
+    "base_value": 1.0,
+    "sound": ""
+  },
+
+  "upgrades": [
+    {
+      "id": "click_power",
+      "name": "Усиленный захват",
+      "description": "+1 к металлолому за клик",
+      "icon": "",
+      "type": "active",
+      "base_cost": 12,
+      "cost_multiplier": 1.15,
+      "value_per_level": 1.0,
+      "max_level": 100
+    },
+    {
+      "id": "drone",
+      "name": "Дрон-сборщик",
+      "description": "+0.6 металлолома в секунду",
+      "icon": "",
+      "type": "passive",
+      "base_cost": 45,
+      "cost_multiplier": 1.2,
+      "value_per_level": 0.6,
+      "max_level": 50
+    },
+    {
+      "id": "magnet",
+      "name": "Магнитный коллектор",
+      "description": "+4 металлолома в секунду",
+      "icon": "",
+      "type": "passive",
+      "base_cost": 380,
+      "cost_multiplier": 1.25,
+      "value_per_level": 4.0,
+      "max_level": 30
+    }
+  ],
+
+  "ui_texts": {
+    "offline_popup_title": "Пока вас не было...",
+    "offline_popup_text": "Дроны собрали {amount} единиц металлолома!",
+    "shop_title": "Апгрейды",
+    "buy_button": "Купить",
+    "resource_label": "{amount} {name}",
+    "click_stat": "+{value} за клик",
+    "passive_stat": "+{value}/сек"
+  }
+}
