@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://mainscene01"]
+[gd_scene load_steps=3 format=3 uid="uid://mainscene01"]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/office_manager.gd" id="2"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -9,42 +10,103 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 0
 script = ExtResource("1")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Office" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.12, 0.13, 0.18, 1)
+mouse_filter = 2
+script = ExtResource("2")
+
+[node name="BackgroundTexture" type="TextureRect" parent="Office"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="ItemsLayer" type="Control" parent="Office"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DecorLayer" type="Control" parent="Office"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TierLabel" type="Label" parent="Office"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -180.0
+offset_top = 90.0
+offset_right = -16.0
+offset_bottom = 120.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9, 0.9, 0.95, 0.85)
+theme_override_font_sizes/font_size = 14
+text = "🏠 Гараж"
+horizontal_alignment = 2
 
 [node name="TopBar" type="HBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 16.0
-offset_top = 24.0
+offset_top = 20.0
 offset_right = -16.0
-offset_bottom = 80.0
+offset_bottom = 72.0
 grow_horizontal = 2
+mouse_filter = 2
 theme_override_constants/separation = 16
 
 [node name="ThemeLabel" type="Label" parent="TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_filter = 2
 theme_override_colors/font_color = Color(0.7, 0.75, 0.9, 1)
 theme_override_font_sizes/font_size = 16
 text = "AI Startup Simulator"
 
-[node name="ResourceLabel" type="Label" parent="TopBar"]
+[node name="ResourcePanel" type="PanelContainer" parent="TopBar"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
+mouse_filter = 2
+
+[node name="Margin" type="MarginContainer" parent="TopBar/ResourcePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 6
+
+[node name="ResourceLabel" type="Label" parent="TopBar/ResourcePanel/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 26
 text = "0 Код"
 horizontal_alignment = 2
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="ClickHint" type="Label" parent="."]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -52,17 +114,16 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -140.0
-offset_top = -140.0
+offset_top = -20.0
 offset_right = 140.0
-offset_bottom = 40.0
+offset_bottom = 20.0
 grow_horizontal = 2
 grow_vertical = 2
-
-[node name="ClickButton" type="Button" parent="Center"]
-custom_minimum_size = Vector2(260, 160)
-layout_mode = 2
-theme_override_font_sizes/font_size = 26
-text = "Написать код"
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.65)
+theme_override_font_sizes/font_size = 18
+text = "Тапни в любом месте"
+horizontal_alignment = 1
 
 [node name="Stats" type="HBoxContainer" parent="."]
 layout_mode = 1
@@ -71,16 +132,18 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 20.0
-offset_top = -220.0
+offset_top = -200.0
 offset_right = -20.0
-offset_bottom = -170.0
+offset_bottom = -155.0
 grow_horizontal = 2
 grow_vertical = 0
+mouse_filter = 2
 theme_override_constants/separation = 40
 alignment = 1
 
 [node name="ClickStat" type="Label" parent="Stats"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_colors/font_color = Color(0.95, 0.85, 0.4, 1)
 theme_override_font_sizes/font_size = 18
 text = "+1 за клик"
@@ -88,6 +151,7 @@ horizontal_alignment = 1
 
 [node name="PassiveStat" type="Label" parent="Stats"]
 layout_mode = 2
+mouse_filter = 2
 theme_override_colors/font_color = Color(0.4, 0.9, 0.6, 1)
 theme_override_font_sizes/font_size = 18
 text = "+0/сек"
@@ -100,20 +164,34 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 20.0
-offset_top = -100.0
+offset_top = -130.0
 offset_right = -20.0
-offset_bottom = -30.0
+offset_bottom = -50.0
 grow_horizontal = 2
 grow_vertical = 0
+theme_override_constants/separation = 16
 alignment = 1
 
 [node name="ShopButton" type="Button" parent="BottomBar"]
-custom_minimum_size = Vector2(280, 60)
+custom_minimum_size = Vector2(160, 56)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
 text = "Улучшения"
 
+[node name="DecorButton" type="Button" parent="BottomBar"]
+custom_minimum_size = Vector2(160, 56)
+layout_mode = 2
+text = "Декор"
+
 [node name="FloatingTexts" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ClickParticles" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -167,6 +245,55 @@ layout_mode = 2
 size_flags_vertical = 3
 
 [node name="UpgradeList" type="VBoxContainer" parent="ShopPanel/Margin/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="DecorPanel" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 70.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="DecorPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="DecorPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="DecorPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Декор офиса"
+horizontal_alignment = 1
+
+[node name="CloseButton" type="Button" parent="DecorPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Закрыть"
+
+[node name="Scroll" type="ScrollContainer" parent="DecorPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="DecorList" type="VBoxContainer" parent="DecorPanel/Margin/VBox/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8

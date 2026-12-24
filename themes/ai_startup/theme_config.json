@@ -2,14 +2,12 @@
   "theme_name": "AI Startup Simulator",
   "resource_name": "Код",
   "resource_icon": "res://themes/ai_startup/sprites/code_icon.png",
-
   "click_button": {
     "text": "Написать код",
     "icon": "res://themes/ai_startup/sprites/laptop.png",
     "base_value": 1.0,
     "sound": ""
   },
-
   "upgrades": [
     {
       "id": "keyboard",
@@ -44,7 +42,7 @@
       "icon": "res://themes/ai_startup/sprites/junior.png",
       "type": "passive",
       "base_cost": 50,
-      "cost_multiplier": 1.20,
+      "cost_multiplier": 1.2,
       "value_per_level": 0.5,
       "max_level": 50,
       "category": "team",
@@ -100,7 +98,7 @@
       "icon": "res://themes/ai_startup/sprites/qa.png",
       "type": "passive",
       "base_cost": 300000,
-      "cost_multiplier": 1.30,
+      "cost_multiplier": 1.3,
       "value_per_level": 400.0,
       "max_level": 20,
       "category": "infra",
@@ -142,7 +140,7 @@
       "icon": "res://themes/ai_startup/sprites/cto.png",
       "type": "passive",
       "base_cost": 100000000,
-      "cost_multiplier": 1.40,
+      "cost_multiplier": 1.4,
       "value_per_level": 50000.0,
       "max_level": 7,
       "category": "management",
@@ -156,7 +154,7 @@
       "icon": "res://themes/ai_startup/sprites/ai.png",
       "type": "passive",
       "base_cost": 1000000000,
-      "cost_multiplier": 1.50,
+      "cost_multiplier": 1.5,
       "value_per_level": 250000.0,
       "max_level": 5,
       "category": "ai",
@@ -170,14 +168,13 @@
       "icon": "res://themes/ai_startup/sprites/ide.png",
       "type": "active",
       "base_cost": 1200,
-      "cost_multiplier": 1.20,
+      "cost_multiplier": 1.2,
       "value_per_level": 5.0,
       "max_level": 50,
       "category": "tools",
       "office_item": "ide_item"
     }
   ],
-
   "decor_items": [
     {
       "id": "plant",
@@ -185,10 +182,66 @@
       "description": "Выживает даже без полива",
       "cost": 500,
       "icon": "res://themes/ai_startup/sprites/plant.png",
-      "sprite": "res://themes/ai_startup/sprites/plant.png"
+      "sprite": "res://themes/ai_startup/sprites/plant.png",
+      "position": {
+        "x": 0.08,
+        "y": 0.62
+      },
+      "animation": "sway"
+    },
+    {
+      "id": "whiteboard",
+      "name": "Доска с архитектурой",
+      "description": "Никто не помнит, что тут написано",
+      "cost": 5000,
+      "icon": "res://themes/ai_startup/sprites/whiteboard.png",
+      "sprite": "res://themes/ai_startup/sprites/whiteboard.png",
+      "position": {
+        "x": 0.9,
+        "y": 0.32
+      },
+      "animation": "static"
+    },
+    {
+      "id": "server_rack",
+      "name": "Серверная стойка",
+      "description": "Гудит, как кот",
+      "cost": 500000,
+      "icon": "res://themes/ai_startup/sprites/server.png",
+      "sprite": "res://themes/ai_startup/sprites/server.png",
+      "position": {
+        "x": 0.92,
+        "y": 0.72
+      },
+      "animation": "blink"
+    },
+    {
+      "id": "rolex",
+      "name": "Rolex на стене",
+      "description": "Время — деньги",
+      "cost": 100000000,
+      "icon": "res://themes/ai_startup/sprites/rolex.png",
+      "sprite": "res://themes/ai_startup/sprites/rolex.png",
+      "position": {
+        "x": 0.9,
+        "y": 0.2
+      },
+      "animation": "static"
+    },
+    {
+      "id": "tesla",
+      "name": "Tesla в окне",
+      "description": "Паркуется только на месте для инвалидов",
+      "cost": 500000000,
+      "icon": "res://themes/ai_startup/sprites/tesla.png",
+      "sprite": "res://themes/ai_startup/sprites/tesla.png",
+      "position": {
+        "x": 0.5,
+        "y": 0.9
+      },
+      "animation": "static"
     }
   ],
-
   "ui_texts": {
     "offline_popup_title": "Пока вас не было...",
     "offline_popup_text": "Ваша команда написала {amount} строк кода!",
@@ -203,7 +256,6 @@
     "category_management": "Менеджмент",
     "category_ai": "ИИ"
   },
-
   "style": {
     "bg_light": "#F5F0E8",
     "bg_dark": "#1A1B2E",
@@ -214,5 +266,170 @@
     "outline": "#000000",
     "text_dark": "#1A1B2E",
     "text_light": "#F5F0E8"
+  },
+  "office_layout": {
+    "keyboard_item": {
+      "x": 0.5,
+      "y": 0.58,
+      "scale": 0.55,
+      "icon": "res://themes/ai_startup/sprites/keyboard.png",
+      "z": 2
+    },
+    "coffee_item": {
+      "x": 0.12,
+      "y": 0.55,
+      "scale": 0.55,
+      "icon": "res://themes/ai_startup/sprites/coffee.png",
+      "z": 2
+    },
+    "ide_item": {
+      "x": 0.88,
+      "y": 0.55,
+      "scale": 0.5,
+      "icon": "res://themes/ai_startup/sprites/ide.png",
+      "z": 2
+    },
+    "junior_char": {
+      "x": 0.22,
+      "y": 0.68,
+      "scale": 0.75,
+      "icon": "res://themes/ai_startup/sprites/junior.png",
+      "poses": [
+        "res://themes/ai_startup/sprites/characters/junior/pose_0.png",
+        "res://themes/ai_startup/sprites/characters/junior/pose_1.png",
+        "res://themes/ai_startup/sprites/characters/junior/pose_2.png",
+        "res://themes/ai_startup/sprites/characters/junior/pose_3.png"
+      ],
+      "idle": true,
+      "pose_fps": 2.5,
+      "z": 5
+    },
+    "middle_char": {
+      "x": 0.42,
+      "y": 0.67,
+      "scale": 0.75,
+      "icon": "res://themes/ai_startup/sprites/middle.png",
+      "poses": [
+        "res://themes/ai_startup/sprites/characters/middle/pose_0.png",
+        "res://themes/ai_startup/sprites/characters/middle/pose_1.png",
+        "res://themes/ai_startup/sprites/characters/middle/pose_2.png",
+        "res://themes/ai_startup/sprites/characters/middle/pose_3.png"
+      ],
+      "idle": true,
+      "pose_fps": 3.0,
+      "z": 5
+    },
+    "senior_char": {
+      "x": 0.62,
+      "y": 0.68,
+      "scale": 0.75,
+      "icon": "res://themes/ai_startup/sprites/senior.png",
+      "poses": [
+        "res://themes/ai_startup/sprites/characters/senior/pose_0.png",
+        "res://themes/ai_startup/sprites/characters/senior/pose_1.png",
+        "res://themes/ai_startup/sprites/characters/senior/pose_2.png",
+        "res://themes/ai_startup/sprites/characters/senior/pose_3.png"
+      ],
+      "idle": true,
+      "pose_fps": 2.0,
+      "z": 5
+    },
+    "devops_char": {
+      "x": 0.12,
+      "y": 0.74,
+      "scale": 0.7,
+      "icon": "res://themes/ai_startup/sprites/devops.png",
+      "poses": [
+        "res://themes/ai_startup/sprites/characters/devops/pose_0.png",
+        "res://themes/ai_startup/sprites/characters/devops/pose_1.png",
+        "res://themes/ai_startup/sprites/characters/devops/pose_2.png",
+        "res://themes/ai_startup/sprites/characters/devops/pose_3.png"
+      ],
+      "idle": true,
+      "pose_fps": 2.8,
+      "z": 6
+    },
+    "qa_char": {
+      "x": 0.32,
+      "y": 0.75,
+      "scale": 0.7,
+      "icon": "res://themes/ai_startup/sprites/qa.png",
+      "poses": [
+        "res://themes/ai_startup/sprites/characters/qa/pose_0.png",
+        "res://themes/ai_startup/sprites/characters/qa/pose_1.png",
+        "res://themes/ai_startup/sprites/characters/qa/pose_2.png",
+        "res://themes/ai_startup/sprites/characters/qa/pose_3.png"
+      ],
+      "idle": true,
+      "pose_fps": 2.2,
+      "z": 6
+    },
+    "pm_char": {
+      "x": 0.78,
+      "y": 0.62,
+      "scale": 0.7,
+      "icon": "res://themes/ai_startup/sprites/pm.png",
+      "poses": [
+        "res://themes/ai_startup/sprites/characters/pm/pose_0.png",
+        "res://themes/ai_startup/sprites/characters/pm/pose_1.png",
+        "res://themes/ai_startup/sprites/characters/pm/pose_2.png",
+        "res://themes/ai_startup/sprites/characters/pm/pose_3.png"
+      ],
+      "idle": true,
+      "pose_fps": 2.0,
+      "z": 4
+    },
+    "teamlead_char": {
+      "x": 0.5,
+      "y": 0.52,
+      "scale": 0.72,
+      "icon": "res://themes/ai_startup/sprites/teamlead.png",
+      "poses": [
+        "res://themes/ai_startup/sprites/characters/teamlead/pose_0.png",
+        "res://themes/ai_startup/sprites/characters/teamlead/pose_1.png",
+        "res://themes/ai_startup/sprites/characters/teamlead/pose_2.png",
+        "res://themes/ai_startup/sprites/characters/teamlead/pose_3.png"
+      ],
+      "idle": true,
+      "pose_fps": 1.8,
+      "z": 3
+    },
+    "cto_char": {
+      "x": 0.85,
+      "y": 0.48,
+      "scale": 0.78,
+      "icon": "res://themes/ai_startup/sprites/cto.png",
+      "poses": [
+        "res://themes/ai_startup/sprites/characters/cto/pose_0.png",
+        "res://themes/ai_startup/sprites/characters/cto/pose_1.png",
+        "res://themes/ai_startup/sprites/characters/cto/pose_2.png",
+        "res://themes/ai_startup/sprites/characters/cto/pose_3.png"
+      ],
+      "idle": true,
+      "pose_fps": 1.5,
+      "z": 3
+    },
+    "ai_robot": {
+      "x": 0.18,
+      "y": 0.82,
+      "scale": 0.65,
+      "icon": "res://themes/ai_startup/sprites/ai.png",
+      "poses": [
+        "res://themes/ai_startup/sprites/characters/ai/pose_0.png",
+        "res://themes/ai_startup/sprites/characters/ai/pose_1.png",
+        "res://themes/ai_startup/sprites/characters/ai/pose_2.png",
+        "res://themes/ai_startup/sprites/characters/ai/pose_3.png"
+      ],
+      "idle": true,
+      "pose_fps": 3.5,
+      "roam": true,
+      "z": 7
+    }
+  },
+  "backgrounds": {
+    "garage": "res://themes/ai_startup/backgrounds/bg_garage.png",
+    "coworking": "res://themes/ai_startup/backgrounds/bg_coworking.png",
+    "office": "res://themes/ai_startup/backgrounds/bg_office.png",
+    "skyscraper": "res://themes/ai_startup/backgrounds/bg_skyscraper.png"
   }
 }

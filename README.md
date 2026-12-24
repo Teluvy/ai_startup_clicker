@@ -1,35 +1,27 @@
-# AI Startup Simulator — Universal Clicker
+# AI Startup Simulator
 
-Idle clicker в стиле **neobrutalism + tech**.
+## Изменения этой версии
 
-## Что сделано (Этап 2 — визуал)
+- **Нет центральной кнопки** — клик/тап в любом месте экрана даёт код
+- **4 позы персонажей** — цикл `pose_0…pose_3` (см. `sprites/characters/`)
+- **Раскладка офиса** — персонажи в нижней зоне «столов», декор по краям, меньше перекрытия фона
+- Подсказка «Тапни в любом месте» гаснет через несколько секунд
 
-- ✅ Реальные иконки апгрейдов (не цветные квадраты) — flat/neobrutal стиль с толстым контуром и solid-тенью
-- ✅ Расширенный список апгрейдов: keyboard, coffee, junior → middle → senior → devops → QA → PM → teamlead → CTO → AI
-- ✅ Группировка магазина по категориям (Инструменты / Команда / Инфра / Менеджмент / ИИ)
-- ✅ Neobrutalism UI: жирные чёрные контуры, смещённые solid-тени, яркие акценты (электрик-синий, неон-зелёный, жёлтый, розовый)
-- ✅ Juice: пружинящая кнопка клика, всплывающий «+X», пульс счётчика, flash при покупке
-- ✅ theme_config.json готов к «живому офису» (office_item, visual_tier, decor_items)
+## Замена спрайтов
 
-## Запуск
-
-Godot 4.x → Open project → F5
-
-Тема: `themes/ai_startup/theme_config.json`
-
-## Структура
+Положи свои файлы вместо заглушек:
 
 ```
-scenes/          main, upgrade_item, floating_text
-scripts/         game_manager, main, upgrade_item, save, formatter
-themes/ai_startup/
-  theme_config.json
-  sprites/       *.png иконки
+themes/ai_startup/sprites/characters/junior/pose_0.png
+…/pose_1.png
+…/pose_2.png
+…/pose_3.png
 ```
 
-## Дальше (Этап 2 продолжение)
+То же для middle, senior, devops, qa, pm, teamlead, cto, ai.
 
-- Сцена офиса + появление персонажей по office_item
-- Смена фонов по visual_tier
-- Магазин декора
-- Частицы кода при клике
+Иконки в магазине по-прежнему берутся из `sprites/junior.png` и т.д.
+
+## Godot 4.2+
+
+Открыть `project.godot` → F5.

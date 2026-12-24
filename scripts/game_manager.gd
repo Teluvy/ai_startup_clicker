@@ -2,27 +2,26 @@ extends Node
 class_name GameManager
 
 ## Universal data-driven idle clicker core.
-## Theme is loaded from JSON. Logic never hardcodes theme names.
 
 signal resource_changed(new_amount: float)
 signal upgrades_changed
+signal decor_changed
 signal click_performed(amount: float)
 signal offline_earnings_ready(amount: float)
 
-# --- Theme ---
 var theme_path: String = "res://themes/ai_startup/theme_config.json"
 var theme_data: Dictionary = {}
 
-# --- Runtime state ---
 var resource_amount: float = 0.0
 var upgrade_levels: Dictionary = {}  # id -> level
+var decor_owned: Dictionary = {}  # id -> true
 var click_power: float = 1.0
 var auto_income_per_sec: float = 0.0
 
-# Cached from theme
 var resource_name: String = "Resource"
 var click_base_value: float = 1.0
 var upgrades_def: Array = []
+var decor_def: Array = []
 
 func _ready() -> void:
 	_load_theme()
@@ -33,8 +32,6 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if auto_income_per_sec > 0.0:
 		_add_resource(auto_income_per_sec * delta)
-
-# ---------- Theme loading ----------
 
 func _load_theme() -> void:
 	if not FileAccess.file_exists(theme_path):
@@ -52,6 +49,7 @@ func _load_theme() -> void:
 	var cb: Dictionary = theme_data.get("click_button", {})
 	click_base_value = float(cb.get("base_value", 1.0))
 	upgrades_def = theme_data.get("upgrades", [])
+	decor_def = theme_data.get("decor_items", [])
 
 func get_ui_text(key: String, default: String = "") -> String:
 	var texts: Dictionary = theme_data.get("ui_texts", {})
@@ -59,8 +57,6 @@ func get_ui_text(key: String, default: String = "") -> String:
 
 func get_theme_name() -> String:
 	return theme_data.get("theme_name", "Unknown Theme")
-
-# ---------- Upgrades & stats ----------
 
 func _init_upgrade_levels() -> void:
 	for u in upgrades_def:
@@ -114,6 +110,32 @@ func buy_upgrade(id: String) -> bool:
 	save_game()
 	return true
 
+# ---------- Decor ----------
+
+func get_decor_cost(id: String) -> float:
+	for d in decor_def:
+		if d.get("id", "") == id:
+			return float(d.get("cost", 0))
+	return INF
+
+func can_buy_decor(id: String) -> bool:
+	if decor_owned.get(id, false):
+		return false
+	return resource_amount >= get_decor_cost(id)
+
+func buy_decor(id: String) -> bool:
+	if not can_buy_decor(id):
+		return false
+	var cost := get_decor_cost(id)
+	_add_resource(-cost)
+	decor_owned[id] = true
+	decor_changed.emit()
+	save_game()
+	return true
+
+func is_decor_owned(id: String) -> bool:
+	return decor_owned.get(id, false)
+
 # ---------- Click & resource ----------
 
 func perform_click() -> float:
@@ -132,6 +154,7 @@ func save_game() -> void:
 	var data := {
 		"resource": resource_amount,
 		"upgrades": upgrade_levels.duplicate(),
+		"decor": decor_owned.duplicate(),
 		"theme": theme_path
 	}
 	SaveSystem.save_game(data)
@@ -145,14 +168,17 @@ func _load_save_and_offline() -> void:
 	var saved_upgrades: Dictionary = data.get("upgrades", {})
 	for id in saved_upgrades:
 		upgrade_levels[id] = int(saved_upgrades[id])
+	var saved_decor: Dictionary = data.get("decor", {})
+	for id in saved_decor:
+		decor_owned[id] = bool(saved_decor[id])
 	_recalculate_stats()
 	resource_changed.emit(resource_amount)
+	decor_changed.emit()
 
 	var last_time: float = float(data.get("last_save_time", 0.0))
 	if last_time > 0.0 and auto_income_per_sec > 0.0:
 		var now := Time.get_unix_time_from_system()
 		var passed: float = max(0.0, now - last_time)
-		# Cap offline time to 72 hours to avoid extreme numbers
 		passed = mini(passed, 72.0 * 3600.0)
 		var earnings := passed * auto_income_per_sec
 		if earnings >= 1.0:
@@ -163,7 +189,9 @@ func reset_progress() -> void:
 	SaveSystem.delete_save()
 	resource_amount = 0.0
 	upgrade_levels.clear()
+	decor_owned.clear()
 	_init_upgrade_levels()
 	_recalculate_stats()
 	resource_changed.emit(resource_amount)
 	upgrades_changed.emit()
+	decor_changed.emit()
