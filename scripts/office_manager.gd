@@ -29,6 +29,8 @@ var _drag_offset: Vector2 = Vector2.ZERO
 var current_room: String = "dev"
 var rooms_data: Array = []
 var item_room: Dictionary = {}
+var manual_bg_override: String = ""
+var achievement_nodes: Dictionary = {}  # id -> TextureRect
 
 func setup(manager: GameManager) -> void:
 	gm = manager
@@ -40,7 +42,10 @@ func setup(manager: GameManager) -> void:
 	gm.upgrades_changed.connect(_on_upgrades_changed)
 	gm.decor_changed.connect(_on_decor_changed)
 	load_layout_override()
+	manual_bg_override = str(gm.settings.get("manual_bg", ""))
 	_refresh_all()
+	_sync_achievements()
+	gm.achievement_unlocked.connect(_on_achievement_unlocked)
 	call_deferred("_reposition_all")
 
 func _reposition_all() -> void:
@@ -135,24 +140,98 @@ func _compute_tier() -> String:
 	return "garage"
 
 func _update_tier() -> void:
+	if manual_bg_override != "":
+		_apply_background_id(manual_bg_override)
+		_update_tier_label()
+		return
 	if not rooms_data.is_empty() and current_room != "":
-		# room backgrounds handled by switch_room
 		_update_tier_label()
 		return
 	var new_tier := _compute_tier()
 	if new_tier == current_tier and bg_rect.texture != null:
-		return
-	var path: String = backgrounds.get(new_tier, "")
-	if path != "" and ResourceLoader.exists(path):
-		var tex = load(path)
-		if tex:
-			bg_rect.texture = tex
-			current_tier = new_tier
-			_update_tier_label()
-			tier_changed.emit(new_tier)
-	else:
-		current_tier = new_tier
 		_update_tier_label()
+		return
+	_apply_background_id(new_tier)
+	current_tier = new_tier
+	_update_tier_label()
+	tier_changed.emit(new_tier)
+
+func _apply_background_id(bg_id: String) -> void:
+	var path: String = backgrounds.get(bg_id, "")
+	if path == "" or not ResourceLoader.exists(path):
+		return
+	var tex = load(path)
+	if tex and bg_rect:
+		bg_rect.texture = tex
+
+func set_manual_background(bg_id: String) -> void:
+	manual_bg_override = bg_id
+	if gm:
+		gm.settings["manual_bg"] = bg_id
+		gm.save_game()
+	if bg_id == "":
+		_update_tier()
+	else:
+		_apply_background_id(bg_id)
+		_update_tier_label()
+
+func clear_manual_background() -> void:
+	set_manual_background("")
+
+func _on_achievement_unlocked(ach_id: String, _name: String) -> void:
+	_spawn_achievement(ach_id)
+
+func _sync_achievements() -> void:
+	if not gm:
+		return
+	for a in gm.achievements_def:
+		var id: String = a.get("id", "")
+		if id in gm.unlocked_achievements:
+			_spawn_achievement(id)
+
+func _spawn_achievement(ach_id: String) -> void:
+	if achievement_nodes.has(ach_id):
+		return
+	var data := {}
+	for a in gm.achievements_def:
+		if a.get("id", "") == ach_id:
+			data = a
+			break
+	if data.is_empty():
+		return
+	var path: String = str(data.get("sprite", ""))
+	var tr := TextureRect.new()
+	if path != "" and ResourceLoader.exists(path):
+		tr.texture = load(path)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var sc: float = float(data.get("scale", 0.9))
+	var sz := Vector2(72, 72) * sc
+	tr.custom_minimum_size = sz
+	tr.size = sz
+	tr.mouse_filter = Control.MOUSE_FILTER_STOP if admin_drag_mode else Control.MOUSE_FILTER_IGNORE
+	tr.z_index = 8
+	tr.set_meta("office_id", ach_id)
+	tr.set_meta("is_achievement", true)
+	tr.gui_input.connect(_on_item_gui_input.bind(ach_id, false))  # handled via is_achievement meta
+	# Prefer saved layout override, then wall_position from theme
+	var pos: Dictionary = data.get("wall_position", {"x": 0.2, "y": 0.3})
+	if layout.has(ach_id):
+		pos = {"x": layout[ach_id].get("x", pos.get("x", 0.2)), "y": layout[ach_id].get("y", pos.get("y", 0.3))}
+		sc = float(layout[ach_id].get("scale", sc))
+		sz = Vector2(72, 72) * sc
+		tr.custom_minimum_size = sz
+		tr.size = sz
+	items_layer.add_child(tr)
+	achievement_nodes[ach_id] = tr
+	_place_node(tr, float(pos.get("x", 0.2)), float(pos.get("y", 0.3)), sz)
+	tr.modulate.a = 0.0
+	tr.pivot_offset = sz * 0.5
+	tr.scale = Vector2(0.3, 0.3)
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(tr, "modulate:a", 1.0, 0.4)
+	tw.tween_property(tr, "scale", Vector2(1, 1), 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 
 func _update_tier_label() -> void:
 	if not tier_label:
@@ -336,6 +415,14 @@ func set_item_layout(id: String, x: float, y: float, scale: float) -> void:
 		_place_node(node, float(conf["x"]), float(conf["y"]), sz)
 		if roam_nodes.has(id):
 			roam_nodes[id]["base_x"] = node.position.x
+	elif achievement_nodes.has(id):
+		var conf2: Dictionary = layout[id]
+		var node2: Control = achievement_nodes[id]
+		var sc2: float = float(conf2.get("scale", 0.9))
+		var sz2 := Vector2(72, 72) * sc2
+		node2.size = sz2
+		node2.custom_minimum_size = sz2
+		_place_node(node2, float(conf2["x"]), float(conf2["y"]), sz2)
 	layout_item_moved.emit(id, float(layout[id]["x"]), float(layout[id]["y"]))
 
 func set_decor_layout(id: String, x: float, y: float, scale: float = 1.0) -> void:
@@ -433,6 +520,11 @@ func set_admin_drag_mode(enabled: bool) -> void:
 		n2.mouse_filter = Control.MOUSE_FILTER_STOP if enabled else Control.MOUSE_FILTER_IGNORE
 		n2.modulate = Color(1.2, 1.15, 0.9, 1.0) if enabled else Color(1, 1, 1, 1)
 		n2.visible = true
+	for id in achievement_nodes:
+		var n3: Control = achievement_nodes[id]
+		n3.mouse_filter = Control.MOUSE_FILTER_STOP if enabled else Control.MOUSE_FILTER_IGNORE
+		n3.modulate = Color(1.2, 1.15, 0.9, 1.0) if enabled else Color(1, 1, 1, 1)
+		n3.visible = true
 	if not enabled:
 		_sync_upgrade_items()
 		_sync_decor()
@@ -441,9 +533,10 @@ func set_admin_drag_mode(enabled: bool) -> void:
 func _on_item_gui_input(event: InputEvent, item_id: String, is_decor: bool) -> void:
 	if not admin_drag_mode:
 		return
-	var node: Control = spawned_items.get(item_id, spawned_decor.get(item_id))
+	var node: Control = _resolve_node(item_id)
 	if not node:
 		return
+	var is_ach: bool = node.get_meta("is_achievement", false)
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
@@ -453,7 +546,7 @@ func _on_item_gui_input(event: InputEvent, item_id: String, is_decor: bool) -> v
 				node.z_index = 50
 			else:
 				if _drag_id == item_id:
-					node.z_index = mini(int((layout.get(item_id, {}) if not is_decor else {}).get("z", 5)), 20)
+					node.z_index = 8 if is_ach else mini(int((layout.get(item_id, {}) if not is_decor else {}).get("z", 5)), 20)
 					_commit_drag(item_id, is_decor)
 					_drag_id = ""
 			accept_event()
@@ -474,8 +567,17 @@ func _on_item_gui_input(event: InputEvent, item_id: String, is_decor: bool) -> v
 		node.position = (event as InputEventScreenDrag).position - _drag_offset
 		accept_event()
 
+func _resolve_node(item_id: String) -> Control:
+	if spawned_items.has(item_id):
+		return spawned_items[item_id]
+	if spawned_decor.has(item_id):
+		return spawned_decor[item_id]
+	if achievement_nodes.has(item_id):
+		return achievement_nodes[item_id]
+	return null
+
 func _commit_drag(item_id: String, is_decor: bool) -> void:
-	var node: Control = spawned_items.get(item_id, spawned_decor.get(item_id))
+	var node: Control = _resolve_node(item_id)
 	if not node:
 		return
 	var area := size
@@ -484,16 +586,26 @@ func _commit_drag(item_id: String, is_decor: bool) -> void:
 	var center := node.position + node.size * 0.5
 	var nx := clampf(center.x / area.x, 0.0, 1.0)
 	var ny := clampf(center.y / area.y, 0.0, 1.0)
-	if is_decor:
-		var sc := 1.0
+	var is_ach: bool = node.get_meta("is_achievement", false)
+	if is_ach:
+		var sc := float(layout.get(item_id, {}).get("scale", 0.9))
+		set_item_layout(item_id, nx, ny, sc)
+		# also mirror into achievements_def wall_position
+		for a in gm.achievements_def:
+			if a.get("id", "") == item_id:
+				a["wall_position"] = {"x": nx, "y": ny}
+				a["scale"] = sc
+				break
+	elif is_decor:
+		var sc2 := 1.0
 		for d in theme_data.get("decor_items", []):
 			if d.get("id", "") == item_id:
-				sc = float(d.get("scale", 1.0))
+				sc2 = float(d.get("scale", 1.0))
 				break
-		set_decor_layout(item_id, nx, ny, sc)
+		set_decor_layout(item_id, nx, ny, sc2)
 	else:
-		var sc2 := float(layout.get(item_id, {}).get("scale", 0.75))
-		set_item_layout(item_id, nx, ny, sc2)
+		var sc3 := float(layout.get(item_id, {}).get("scale", 0.75))
+		set_item_layout(item_id, nx, ny, sc3)
 	var tw := create_tween()
 	tw.tween_property(node, "modulate", Color(0.5, 1.0, 0.55, 1.0), 0.08)
 	tw.tween_property(node, "modulate", Color(1.2, 1.15, 0.9, 1.0), 0.2)

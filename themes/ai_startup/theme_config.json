@@ -611,5 +611,145 @@
       "client": "BigCorp",
       "difficulty": 5
     }
-  ]
+  ],
+  "market_stocks": [
+    {
+      "ticker": "NVDA",
+      "name": "N-Vidia Systems",
+      "base_price": 500000,
+      "volatility": 0.15,
+      "trend": 0.01,
+      "color": "#76B900"
+    },
+    {
+      "ticker": "ANTH",
+      "name": "Anthropic AI",
+      "base_price": 200000,
+      "volatility": 0.1,
+      "trend": 0.02,
+      "color": "#D4A373"
+    },
+    {
+      "ticker": "OPEN",
+      "name": "OpenAI Labs",
+      "base_price": 150000,
+      "volatility": 0.15,
+      "trend": 0.02,
+      "color": "#10A37F"
+    },
+    {
+      "ticker": "GOOG",
+      "name": "Googol Inc.",
+      "base_price": 800000,
+      "volatility": 0.05,
+      "trend": 0.005,
+      "color": "#4285F4"
+    },
+    {
+      "ticker": "APPL",
+      "name": "Apple Core",
+      "base_price": 1000000,
+      "volatility": 0.05,
+      "trend": 0.005,
+      "color": "#A2AAAD"
+    },
+    {
+      "ticker": "TSLA",
+      "name": "Tessla Motors",
+      "base_price": 300000,
+      "volatility": 0.2,
+      "trend": 0.0,
+      "color": "#CC0000"
+    },
+    {
+      "ticker": "META",
+      "name": "MetaVerse Corp",
+      "base_price": 400000,
+      "volatility": 0.1,
+      "trend": 0.01,
+      "color": "#0668E1"
+    },
+    {
+      "ticker": "MSFT",
+      "name": "MicroSoftworks",
+      "base_price": 700000,
+      "volatility": 0.05,
+      "trend": 0.008,
+      "color": "#00A4EF"
+    },
+    {
+      "ticker": "AMZN",
+      "name": "Amazonia",
+      "base_price": 900000,
+      "volatility": 0.1,
+      "trend": 0.01,
+      "color": "#FF9900"
+    },
+    {
+      "ticker": "BRK",
+      "name": "Berkshire Hath",
+      "base_price": 2000000,
+      "volatility": 0.03,
+      "trend": 0.003,
+      "color": "#2C3E50"
+    }
+  ],
+  "achievements": [
+    {
+      "id": "ach_1m",
+      "name": "Первый миллион",
+      "threshold": 1000000,
+      "wall_position": {
+        "x": 0.18,
+        "y": 0.28
+      },
+      "reward_text": "🥉 Первый миллион",
+      "sprite": "res://themes/ai_startup/sprites/achievements/bronze_cert.png"
+    },
+    {
+      "id": "ach_100m",
+      "name": "Сотня миллионов",
+      "threshold": 100000000,
+      "wall_position": {
+        "x": 0.32,
+        "y": 0.27
+      },
+      "reward_text": "🥈 Сотня миллионов",
+      "sprite": "res://themes/ai_startup/sprites/achievements/silver_cert.png"
+    },
+    {
+      "id": "ach_1b",
+      "name": "Миллиардер",
+      "threshold": 1000000000,
+      "wall_position": {
+        "x": 0.46,
+        "y": 0.28
+      },
+      "reward_text": "🥇 Миллиардер",
+      "sprite": "res://themes/ai_startup/sprites/achievements/gold_cert.png"
+    },
+    {
+      "id": "ach_100b",
+      "name": "Дека-миллиардер",
+      "threshold": 100000000000,
+      "wall_position": {
+        "x": 0.6,
+        "y": 0.27
+      },
+      "reward_text": "💎 Дека-миллиардер",
+      "sprite": "res://themes/ai_startup/sprites/achievements/diamond_cert.png"
+    },
+    {
+      "id": "ach_1t",
+      "name": "Триллионер",
+      "threshold": 1000000000000,
+      "wall_position": {
+        "x": 0.74,
+        "y": 0.28
+      },
+      "reward_text": "👑 Триллионер",
+      "sprite": "res://themes/ai_startup/sprites/achievements/royal_cert.png"
+    }
+  ],
+  "xp_icon": "res://themes/ai_startup/sprites/ui/xp_icon.png"
 }
