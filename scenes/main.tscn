@@ -142,9 +142,9 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 20.0
-offset_top = -200.0
+offset_top = -220.0
 offset_right = -20.0
-offset_bottom = -155.0
+offset_bottom = -175.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -165,30 +165,42 @@ theme_override_font_sizes/font_size = 18
 text = "+0/сек"
 horizontal_alignment = 1
 
-[node name="BottomBar" type="HBoxContainer" parent="UILayer/UIRoot" unique_id=360303405]
+[node name="BottomBar" type="VBoxContainer" parent="UILayer/UIRoot" unique_id=360303405]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 20.0
-offset_top = -130.0
-offset_right = -20.0
-offset_bottom = -50.0
+offset_left = 12.0
+offset_top = -160.0
+offset_right = -12.0
+offset_bottom = -16.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_constants/separation = 16
+theme_override_constants/separation = 8
 alignment = 1
 
-[node name="ShopButton" type="Button" parent="UILayer/UIRoot/BottomBar" unique_id=928820965]
-custom_minimum_size = Vector2(160, 56)
+[node name="Row1" type="HBoxContainer" parent="UILayer/UIRoot/BottomBar"]
 layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="ShopButton" type="Button" parent="UILayer/UIRoot/BottomBar/Row1" unique_id=928820965]
+custom_minimum_size = Vector2(140, 48)
+layout_mode = 2
+size_flags_horizontal = 3
 text = "Улучшения"
 
-[node name="DecorButton" type="Button" parent="UILayer/UIRoot/BottomBar" unique_id=1530136226]
-custom_minimum_size = Vector2(160, 56)
+[node name="DecorButton" type="Button" parent="UILayer/UIRoot/BottomBar/Row1" unique_id=1530136226]
+custom_minimum_size = Vector2(140, 48)
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Декор"
+
+[node name="Row2" type="HBoxContainer" parent="UILayer/UIRoot/BottomBar"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
 
 [node name="FloatingTexts" type="Control" parent="UILayer/UIRoot" unique_id=603079415]
 layout_mode = 1

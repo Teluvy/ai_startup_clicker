@@ -4,8 +4,8 @@ extends Control
 @onready var resource_panel: PanelContainer = $UILayer/UIRoot/TopBar/ResourcePanel
 @onready var click_stat_label: Label = $UILayer/UIRoot/Stats/ClickStat
 @onready var passive_stat_label: Label = $UILayer/UIRoot/Stats/PassiveStat
-@onready var shop_button: Button = $UILayer/UIRoot/BottomBar/ShopButton
-@onready var decor_button: Button = $UILayer/UIRoot/BottomBar/DecorButton
+@onready var shop_button: Button = $UILayer/UIRoot/BottomBar/Row1/ShopButton
+@onready var decor_button: Button = $UILayer/UIRoot/BottomBar/Row1/DecorButton
 @onready var shop_panel: Panel = $ModalLayer/ModalRoot/ShopPanel
 @onready var shop_list: VBoxContainer = $ModalLayer/ModalRoot/ShopPanel/Margin/VBox/Scroll/UpgradeList
 @onready var shop_title: Label = $ModalLayer/ModalRoot/ShopPanel/Margin/VBox/Title
@@ -287,16 +287,6 @@ func _toggle_decor() -> void:
 		_update_decor_items()
 	_update_modal_layers()
 
-func _update_modal_layers() -> void:
-	# Office stays on WorldLayer(0); modals on ModalLayer(20) — always above.
-	# Also dim the world slightly when a shop is open.
-	var modal_open := shop_panel.visible or decor_panel.visible or offline_popup.visible or admin_open
-	if office:
-		# Keep office bright in admin so positions are visible
-		if admin_open:
-			office.modulate = Color(1, 1, 1, 1)
-		else:
-			office.modulate = Color(0.55, 0.55, 0.6, 1.0) if modal_open else Color(1, 1, 1, 1)
 
 func _rebuild_shop() -> void:
 	for c in shop_list.get_children():
@@ -471,73 +461,175 @@ func _on_reset_pressed() -> void:
 				reset_btn.text = "Сбросить прогресс"
 		)
 
+
 func _build_admin_ui() -> void:
-	# Admin button on bottom bar
-	var bar: HBoxContainer = $UILayer/UIRoot/BottomBar
+	# Two rows so buttons fit on phone screens
+	var row1: HBoxContainer = $UILayer/UIRoot/BottomBar/Row1
+	var row2: HBoxContainer = $UILayer/UIRoot/BottomBar/Row2
+
+	# Row1 already has Shop + Decor from scene — add Ideas + Projects
+	var ideas_btn := Button.new()
+	ideas_btn.text = "Биржа"
+	ideas_btn.custom_minimum_size = Vector2(100, 48)
+	ideas_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row1.add_child(ideas_btn)
+	ideas_btn.add_theme_stylebox_override("normal", _make_flat(Color(0.2, 0.7, 0.5), 3, 8, Vector2(3, 3)))
+	ideas_btn.add_theme_color_override("font_color", Color(1, 1, 1))
+	ideas_btn.pressed.connect(_toggle_ideas)
+
+	var proj_btn := Button.new()
+	proj_btn.text = "Проекты"
+	proj_btn.custom_minimum_size = Vector2(100, 48)
+	proj_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row1.add_child(proj_btn)
+	proj_btn.add_theme_stylebox_override("normal", _make_flat(Color(0.3, 0.45, 0.9), 3, 8, Vector2(3, 3)))
+	proj_btn.add_theme_color_override("font_color", Color(1, 1, 1))
+	proj_btn.pressed.connect(_toggle_projects)
+
+	# Also expand shop/decor
+	shop_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	shop_button.custom_minimum_size = Vector2(100, 48)
+	decor_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	decor_button.custom_minimum_size = Vector2(100, 48)
+
+	# Row2: Акции + Admin
+	var stocks_btn := Button.new()
+	stocks_btn.text = "Акции"
+	stocks_btn.custom_minimum_size = Vector2(100, 48)
+	stocks_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row2.add_child(stocks_btn)
+	stocks_btn.add_theme_stylebox_override("normal", _make_flat(Color(0.9, 0.7, 0.15), 3, 8, Vector2(3, 3)))
+	stocks_btn.add_theme_color_override("font_color", Color(0.1, 0.1, 0.15))
+	stocks_btn.pressed.connect(_toggle_stocks)
+
 	admin_btn = Button.new()
 	admin_btn.text = "Admin"
-	admin_btn.custom_minimum_size = Vector2(100, 56)
-	bar.add_child(admin_btn)
+	admin_btn.custom_minimum_size = Vector2(100, 48)
+	admin_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row2.add_child(admin_btn)
 	admin_btn.add_theme_stylebox_override("normal", _make_flat(Color(0.35, 0.35, 0.45), 3, 8, Vector2(3, 3)))
 	admin_btn.add_theme_color_override("font_color", Color(1, 1, 1))
 	admin_btn.pressed.connect(_toggle_admin)
 
-	# Panel on modal layer
+	_build_room_tabs()
+	_build_side_admin_panel()
+	_build_extra_panels()
+	gm.minigame_available.connect(_on_minigame_available)
+	gm.claude_bonus.connect(_on_claude_bonus)
+	gm.upgrades_changed.connect(_refresh_room_tabs)
+	_refresh_room_tabs()
+
+func _build_room_tabs() -> void:
+	var ui_root: Control = $UILayer/UIRoot
+	var tabs := HBoxContainer.new()
+	tabs.name = "RoomTabs"
+	tabs.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	tabs.offset_top = 78
+	tabs.offset_bottom = 118
+	tabs.offset_left = 12
+	tabs.offset_right = -12
+	tabs.add_theme_constant_override("separation", 8)
+	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
+	ui_root.add_child(tabs)
+	var rooms := [
+		{"id": "dev", "name": "Разработка"},
+		{"id": "infra", "name": "Инфра"},
+		{"id": "management", "name": "Менеджмент"}
+	]
+	for r in rooms:
+		var b := Button.new()
+		b.text = r["name"]
+		b.custom_minimum_size = Vector2(120, 36)
+		b.set_meta("room_id", r["id"])
+		b.set_meta("room_name", r["name"])
+		b.pressed.connect(_on_room_tab.bind(r["id"]))
+		b.add_theme_stylebox_override("normal", _make_flat(Color(0.96, 0.94, 0.91), 2, 6, Vector2(2, 2)))
+		b.add_theme_color_override("font_color", Color(0.1, 0.1, 0.15))
+		tabs.add_child(b)
+
+func _is_room_unlocked(room_id: String) -> bool:
+	if room_id == "dev":
+		return true
+	if room_id == "infra":
+		return gm.get_upgrade_level("devops") > 0
+	if room_id == "management":
+		return gm.get_upgrade_level("product_manager") > 0
+	return true
+
+func _refresh_room_tabs() -> void:
+	var tabs: HBoxContainer = $UILayer/UIRoot.get_node_or_null("RoomTabs")
+	if not tabs:
+		return
+	for b in tabs.get_children():
+		if not b.has_meta("room_id"):
+			continue
+		var rid: String = str(b.get_meta("room_id"))
+		var rname: String = str(b.get_meta("room_name"))
+		if _is_room_unlocked(rid):
+			b.text = rname
+			b.disabled = false
+			b.modulate = Color(1, 1, 1, 1)
+		else:
+			b.text = rname + " 🔒"
+			b.disabled = false  # allow tap to show locked feedback
+			b.modulate = Color(0.85, 0.85, 0.85, 1)
+
+func _on_room_tab(room_id: String) -> void:
+	if not _is_room_unlocked(room_id):
+		_refresh_room_tabs()
+		return
+	_refresh_room_tabs()
+	if office_mgr:
+		office_mgr.switch_room(room_id)
+
+func _build_side_admin_panel() -> void:
+	# Compact bottom strip — office stays fully visible for dragging
 	var modal_root: Control = $ModalLayer/ModalRoot
 	admin_panel = Panel.new()
 	admin_panel.visible = false
-	admin_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
-	admin_panel.offset_left = 12
-	admin_panel.offset_top = 60
-	admin_panel.offset_right = -12
-	admin_panel.offset_bottom = -12
+	admin_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	admin_panel.offset_top = -210
+	admin_panel.offset_bottom = -8
+	admin_panel.offset_left = 8
+	admin_panel.offset_right = -8
 	modal_root.add_child(admin_panel)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	margin.add_theme_constant_override("margin_left", 10)
 	margin.add_theme_constant_override("margin_right", 10)
-	margin.add_theme_constant_override("margin_top", 10)
-	margin.add_theme_constant_override("margin_bottom", 10)
+	margin.add_theme_constant_override("margin_top", 8)
+	margin.add_theme_constant_override("margin_bottom", 8)
 	admin_panel.add_child(margin)
 
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 8)
+	vbox.add_theme_constant_override("separation", 6)
 	margin.add_child(vbox)
 
 	var title := Label.new()
-	title.text = "Admin — позиции иконок"
+	title.text = "Admin: перетаскивай иконки по экрану · Scale выбранного справа"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_font_size_override("font_size", 15)
 	title.add_theme_color_override("font_color", Color(0.1, 0.11, 0.18))
 	vbox.add_child(title)
 
 	var hint := Label.new()
-	hint.text = "Двигай слайдеры — иконки двигаются сразу. Сохранить пишет user://office_layout_override.json"
+	hint.name = "AdminHint"
+	hint.text = "Зажми иконку и тащи. Отпусти — координаты сохранятся в layout."
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.add_theme_font_size_override("font_size", 12)
 	hint.add_theme_color_override("font_color", Color(0.3, 0.3, 0.35))
 	vbox.add_child(hint)
 
-	var btn_row := HBoxContainer.new()
-	btn_row.add_theme_constant_override("separation", 8)
-	vbox.add_child(btn_row)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	vbox.add_child(row)
 
 	var close_b := Button.new()
 	close_b.text = "Закрыть"
-	close_b.custom_minimum_size = Vector2(100, 40)
+	close_b.custom_minimum_size = Vector2(90, 40)
 	close_b.pressed.connect(_toggle_admin)
-	btn_row.add_child(close_b)
-
-	var show_all_b := Button.new()
-	show_all_b.text = "Показать все"
-	show_all_b.custom_minimum_size = Vector2(120, 40)
-	show_all_b.pressed.connect(func():
-		if office_mgr:
-			office_mgr.admin_show_all_items()
-			_rebuild_admin_list()
-	)
-	btn_row.add_child(show_all_b)
+	row.add_child(close_b)
 
 	var save_b := Button.new()
 	save_b.text = "Сохранить"
@@ -548,27 +640,61 @@ func _build_admin_ui() -> void:
 			save_b.text = "OK ✓"
 			get_tree().create_timer(0.8).timeout.connect(func(): save_b.text = "Сохранить")
 	)
-	btn_row.add_child(save_b)
+	row.add_child(save_b)
 
 	var copy_b := Button.new()
-	copy_b.text = "Копировать JSON"
-	copy_b.custom_minimum_size = Vector2(140, 40)
+	copy_b.text = "JSON"
+	copy_b.custom_minimum_size = Vector2(70, 40)
 	copy_b.pressed.connect(func():
 		if office_mgr:
 			DisplayServer.clipboard_set(office_mgr.get_layout_json_text())
-			copy_b.text = "В буфере"
-			get_tree().create_timer(0.8).timeout.connect(func(): copy_b.text = "Копировать JSON")
+			copy_b.text = "✓"
+			get_tree().create_timer(0.8).timeout.connect(func(): copy_b.text = "JSON")
 	)
-	btn_row.add_child(copy_b)
+	row.add_child(copy_b)
 
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	vbox.add_child(scroll)
+	var scale_l := Label.new()
+	scale_l.text = "Scale:"
+	scale_l.add_theme_color_override("font_color", Color(0.1, 0.1, 0.15))
+	row.add_child(scale_l)
 
-	admin_list = VBoxContainer.new()
-	admin_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	admin_list.add_theme_constant_override("separation", 10)
-	scroll.add_child(admin_list)
+	var scale_slider := HSlider.new()
+	scale_slider.name = "AdminScale"
+	scale_slider.min_value = 0.2
+	scale_slider.max_value = 2.5
+	scale_slider.step = 0.05
+	scale_slider.value = 0.85
+	scale_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scale_slider.custom_minimum_size = Vector2(120, 28)
+	row.add_child(scale_slider)
+	scale_slider.value_changed.connect(_on_admin_scale_changed)
+
+	# selected id label
+	var sel := Label.new()
+	sel.name = "AdminSelected"
+	sel.text = "Выбрано: —"
+	sel.add_theme_color_override("font_color", Color(0.15, 0.15, 0.2))
+	vbox.add_child(sel)
+
+func _on_admin_scale_changed(v: float) -> void:
+	if not office_mgr or not office_mgr.has_meta("last_drag_id"):
+		return
+	var id: String = str(office_mgr.get_meta("last_drag_id"))
+	if id == "":
+		return
+	var conf: Dictionary = office_mgr.get_item_layout(id)
+	if conf.is_empty():
+		var x := 0.5
+		var y := 0.5
+		for d in gm.decor_def:
+			if d.get("id", "") == id:
+				var pos: Dictionary = d.get("position", {})
+				x = float(pos.get("x", 0.5))
+				y = float(pos.get("y", 0.5))
+				break
+		office_mgr.set_decor_layout(id, x, y, v)
+		return
+	office_mgr.set_item_layout(id, float(conf.get("x", 0.5)), float(conf.get("y", 0.5)), v)
 
 func _toggle_admin() -> void:
 	admin_open = not admin_open
@@ -576,119 +702,374 @@ func _toggle_admin() -> void:
 	if admin_open:
 		shop_panel.visible = false
 		decor_panel.visible = false
+		if _ideas_panel:
+			_ideas_panel.visible = false
+		if _projects_panel:
+			_projects_panel.visible = false
+		if _stocks_panel:
+			_stocks_panel.visible = false
+		admin_panel.add_theme_stylebox_override("panel", _make_flat(Color(0.96, 0.94, 0.91, 0.95), 4, 12, Vector2(3, 3)))
 		if office_mgr:
-			office_mgr.admin_show_all_items()
-		_rebuild_admin_list()
-		admin_panel.add_theme_stylebox_override("panel", _make_flat(Color(0.96, 0.94, 0.91), 4, 12, Vector2(4, 4)))
+			office_mgr.set_admin_drag_mode(true)
+			if not office_mgr.layout_item_moved.is_connected(_on_layout_item_moved):
+				office_mgr.layout_item_moved.connect(_on_layout_item_moved)
+	else:
+		if office_mgr:
+			office_mgr.set_admin_drag_mode(false)
 	_update_modal_layers()
 
-func _rebuild_admin_list() -> void:
-	if not admin_list or not office_mgr:
-		return
-	for c in admin_list.get_children():
-		c.queue_free()
-	# Office layout items
-	var header1 := Label.new()
-	header1.text = "Персонажи и предметы"
-	header1.add_theme_font_size_override("font_size", 16)
-	header1.add_theme_color_override("font_color", Color(0.1, 0.11, 0.18))
-	admin_list.add_child(header1)
-	for id in office_mgr.get_layout_ids():
-		admin_list.add_child(_make_admin_row(id, false))
-	# Decor
-	var header2 := Label.new()
-	header2.text = "Декор"
-	header2.add_theme_font_size_override("font_size", 16)
-	header2.add_theme_color_override("font_color", Color(0.1, 0.11, 0.18))
-	admin_list.add_child(header2)
-	for d in gm.decor_def:
-		var id: String = d.get("id", "")
-		if id != "":
-			admin_list.add_child(_make_admin_row(id, true, d))
+func _on_layout_item_moved(item_id: String, x: float, y: float) -> void:
+	if office_mgr:
+		office_mgr.set_meta("last_drag_id", item_id)
+	var sel: Label = admin_panel.find_child("AdminSelected", true, false)
+	if sel:
+		sel.text = "Выбрано: %s  (x=%.2f y=%.2f)" % [item_id, x, y]
+	var conf: Dictionary = office_mgr.get_item_layout(item_id) if office_mgr else {}
+	var slider: HSlider = admin_panel.find_child("AdminScale", true, false)
+	if slider and not conf.is_empty():
+		slider.set_value_no_signal(float(conf.get("scale", 0.85)))
 
-func _make_admin_row(id: String, is_decor: bool, decor_def: Dictionary = {}) -> PanelContainer:
-	var panel := PanelContainer.new()
+# ---------- Stage 4 panels ----------
+var _ideas_panel: Panel
+var _projects_panel: Panel
+var _stocks_panel: Panel
+var _minigame_layer: CanvasLayer
+
+func _build_extra_panels() -> void:
+	var modal: Control = $ModalLayer/ModalRoot
+	_ideas_panel = _make_simple_panel(modal, "Биржа идей")
+	_projects_panel = _make_simple_panel(modal, "Проекты")
+	_stocks_panel = _make_simple_panel(modal, "Акции компании")
+
+func _make_simple_panel(parent: Control, title_text: String) -> Panel:
+	var panel := Panel.new()
+	panel.visible = false
+	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	panel.offset_left = 20
+	panel.offset_top = 70
+	panel.offset_right = -20
+	panel.offset_bottom = -20
+	parent.add_child(panel)
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 12)
+	margin.add_theme_constant_override("margin_right", 12)
+	margin.add_theme_constant_override("margin_top", 12)
+	margin.add_theme_constant_override("margin_bottom", 12)
+	panel.add_child(margin)
+	var v := VBoxContainer.new()
+	v.name = "VBox"
+	v.add_theme_constant_override("separation", 8)
+	margin.add_child(v)
+	var title := Label.new()
+	title.text = title_text
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_color_override("font_color", Color(0.1, 0.1, 0.15))
+	v.add_child(title)
+	var close := Button.new()
+	close.text = "Закрыть"
+	close.custom_minimum_size = Vector2(0, 40)
+	close.pressed.connect(func():
+		panel.visible = false
+		_update_modal_layers()
+	)
+	v.add_child(close)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.name = "List"
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 8)
+	scroll.add_child(list)
+	return panel
+
+func _toggle_ideas() -> void:
+	_close_game_modals_except(_ideas_panel)
+	_ideas_panel.visible = not _ideas_panel.visible
+	if _ideas_panel.visible:
+		_ideas_panel.add_theme_stylebox_override("panel", _make_flat(Color(0.96, 0.94, 0.91), 4, 12, Vector2(4, 4)))
+		_fill_ideas()
+	_update_modal_layers()
+
+func _fill_ideas() -> void:
+	var list: VBoxContainer = _ideas_panel.find_child("List", true, false)
+	for c in list.get_children():
+		c.queue_free()
+	for idea in gm.ideas_def:
+		var row := PanelContainer.new()
+		var risk: String = str(idea.get("risk", "none"))
+		var bg := Color(0.85, 1.0, 0.85) if risk == "none" else (Color(1.0, 1.0, 0.75) if risk == "medium" else Color(1.0, 0.85, 0.85))
+		var st := StyleBoxFlat.new()
+		st.bg_color = bg
+		st.border_color = Color(0, 0, 0)
+		st.set_border_width_all(2)
+		st.set_corner_radius_all(6)
+		row.add_theme_stylebox_override("panel", st)
+		var m := MarginContainer.new()
+		m.add_theme_constant_override("margin_left", 8)
+		m.add_theme_constant_override("margin_right", 8)
+		m.add_theme_constant_override("margin_top", 6)
+		m.add_theme_constant_override("margin_bottom", 6)
+		row.add_child(m)
+		var h := HBoxContainer.new()
+		m.add_child(h)
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var n := Label.new()
+		n.text = str(idea.get("name", ""))
+		n.add_theme_color_override("font_color", Color(0.1, 0.1, 0.15))
+		var d := Label.new()
+		d.text = str(idea.get("description", ""))
+		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		d.add_theme_font_size_override("font_size", 12)
+		d.add_theme_color_override("font_color", Color(0.3, 0.3, 0.35))
+		info.add_child(n)
+		info.add_child(d)
+		h.add_child(info)
+		var buy := Button.new()
+		buy.text = NumberFormatter.format(float(idea.get("cost", 0)))
+		buy.custom_minimum_size = Vector2(100, 40)
+		var iid: String = idea.get("id", "")
+		buy.pressed.connect(func():
+			var res: Dictionary = gm.purchase_idea(iid)
+			if res.get("ok", false):
+				buy.text = "OK!"
+			else:
+				buy.text = "Нет $"
+		)
+		h.add_child(buy)
+		list.add_child(row)
+
+func _toggle_projects() -> void:
+	_close_game_modals_except(_projects_panel)
+	_projects_panel.visible = not _projects_panel.visible
+	if _projects_panel.visible:
+		_projects_panel.add_theme_stylebox_override("panel", _make_flat(Color(0.96, 0.94, 0.91), 4, 12, Vector2(4, 4)))
+		_fill_projects()
+	_update_modal_layers()
+
+func _fill_projects() -> void:
+	var list: VBoxContainer = _projects_panel.find_child("List", true, false)
+	for c in list.get_children():
+		c.queue_free()
+	var h1 := Label.new()
+	h1.text = "Доступные"
+	h1.add_theme_color_override("font_color", Color(0.1, 0.1, 0.15))
+	list.add_child(h1)
+	for pid in gm.available_project_ids:
+		var data := {}
+		for p in gm.projects_def:
+			if p.get("id", "") == pid:
+				data = p
+				break
+		list.add_child(_project_row(data, false))
+	var h2 := Label.new()
+	h2.text = "Активные"
+	h2.add_theme_color_override("font_color", Color(0.1, 0.1, 0.15))
+	list.add_child(h2)
+	for ap in gm.active_projects:
+		var data2 := {}
+		for p in gm.projects_def:
+			if p.get("id", "") == ap.get("id", ""):
+				data2 = p
+				break
+		list.add_child(_project_row(data2, true, ap))
+
+func _project_row(data: Dictionary, active: bool, ap: Dictionary = {}) -> PanelContainer:
+	var row := PanelContainer.new()
 	var st := StyleBoxFlat.new()
-	st.bg_color = Color(1, 1, 1, 0.95)
+	st.bg_color = Color(1, 1, 1)
 	st.border_color = Color(0, 0, 0)
 	st.set_border_width_all(2)
 	st.set_corner_radius_all(6)
-	panel.add_theme_stylebox_override("panel", st)
-
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 8)
-	margin.add_theme_constant_override("margin_right", 8)
-	margin.add_theme_constant_override("margin_top", 6)
-	margin.add_theme_constant_override("margin_bottom", 6)
-	panel.add_child(margin)
-
+	row.add_theme_stylebox_override("panel", st)
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", 8)
+	m.add_theme_constant_override("margin_right", 8)
+	m.add_theme_constant_override("margin_top", 6)
+	m.add_theme_constant_override("margin_bottom", 6)
+	row.add_child(m)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 4)
-	margin.add_child(v)
-
-	var name_l := Label.new()
-	name_l.text = id
-	name_l.add_theme_font_size_override("font_size", 14)
-	name_l.add_theme_color_override("font_color", Color(0.1, 0.11, 0.18))
-	v.add_child(name_l)
-
-	var x0 := 0.5
-	var y0 := 0.5
-	var s0 := 0.75
-	if is_decor:
-		var pos: Dictionary = decor_def.get("position", {})
-		x0 = float(pos.get("x", 0.5))
-		y0 = float(pos.get("y", 0.5))
-		s0 = float(decor_def.get("scale", 1.0))
+	m.add_child(v)
+	var n := Label.new()
+	n.text = "%s — %s" % [data.get("client", ""), data.get("name", "")]
+	n.add_theme_color_override("font_color", Color(0.1, 0.1, 0.15))
+	v.add_child(n)
+	var desc := Label.new()
+	desc.text = str(data.get("description", ""))
+	desc.add_theme_font_size_override("font_size", 12)
+	desc.add_theme_color_override("font_color", Color(0.35, 0.35, 0.4))
+	v.add_child(desc)
+	var btn := Button.new()
+	btn.custom_minimum_size = Vector2(0, 36)
+	if active:
+		var prog := float(ap.get("progress", 0))
+		var req := float(ap.get("required", 1))
+		btn.text = "Прогресс %s / %s" % [NumberFormatter.format(prog), NumberFormatter.format(req)]
+		if ap.get("ready", false):
+			btn.text = "Продать (+%s)" % NumberFormatter.format(float(data.get("reward", 0)))
+			btn.pressed.connect(func():
+				gm.claim_project(str(data.get("id", "")))
+				_fill_projects()
+			)
 	else:
-		var conf: Dictionary = office_mgr.get_item_layout(id)
-		x0 = float(conf.get("x", 0.5))
-		y0 = float(conf.get("y", 0.5))
-		s0 = float(conf.get("scale", 0.75))
+		btn.text = "Взять (нужно %s кода)" % NumberFormatter.format(float(data.get("required_code", 0)))
+		btn.pressed.connect(func():
+			gm.take_project(str(data.get("id", "")))
+			_fill_projects()
+		)
+	v.add_child(btn)
+	return row
 
-	var val_l := Label.new()
-	val_l.add_theme_font_size_override("font_size", 12)
-	val_l.add_theme_color_override("font_color", Color(0.25, 0.25, 0.3))
-	val_l.text = "x=%.2f  y=%.2f  scale=%.2f" % [x0, y0, s0]
-	v.add_child(val_l)
+func _toggle_stocks() -> void:
+	_close_game_modals_except(_stocks_panel)
+	_stocks_panel.visible = not _stocks_panel.visible
+	if _stocks_panel.visible:
+		_stocks_panel.add_theme_stylebox_override("panel", _make_flat(Color(0.96, 0.94, 0.91), 4, 12, Vector2(4, 4)))
+		_fill_stocks()
+	_update_modal_layers()
 
-	var sx := _make_slider(0.0, 1.0, 0.01, x0)
-	var sy := _make_slider(0.0, 1.0, 0.01, y0)
-	var ss := _make_slider(0.2, 2.5, 0.05, s0)
-	v.add_child(_labeled("X", sx))
-	v.add_child(_labeled("Y", sy))
-	v.add_child(_labeled("Scale", ss))
+func _fill_stocks() -> void:
+	var list: VBoxContainer = _stocks_panel.find_child("List", true, false)
+	for c in list.get_children():
+		c.queue_free()
+	var info := Label.new()
+	info.text = "Акции: %d\nПродано долей: %d/100\nЦена следующей: %s кода\nШтраф к автодоходу: -%d%%" % [
+		gm.stocks, gm.shares_sold, NumberFormatter.format(gm.get_share_price()), gm.shares_sold
+	]
+	info.add_theme_color_override("font_color", Color(0.1, 0.1, 0.15))
+	list.add_child(info)
+	var sell := Button.new()
+	sell.text = "Продать 1% компании"
+	sell.custom_minimum_size = Vector2(0, 48)
+	sell.pressed.connect(func():
+		if gm.sell_shares(1):
+			_fill_stocks()
+	)
+	list.add_child(sell)
 
-	var apply := func():
-		var xv: float = sx.value
-		var yv: float = sy.value
-		var sv: float = ss.value
-		val_l.text = "x=%.2f  y=%.2f  scale=%.2f" % [xv, yv, sv]
-		if is_decor:
-			office_mgr.set_decor_layout(id, xv, yv, sv)
+func _close_game_modals_except(keep: Panel) -> void:
+	shop_panel.visible = false
+	decor_panel.visible = false
+	if admin_open:
+		_toggle_admin()
+	for p in [_ideas_panel, _projects_panel, _stocks_panel]:
+		if p and p != keep:
+			p.visible = false
+
+func _update_modal_layers() -> void:
+	var modal_open := shop_panel.visible or decor_panel.visible or offline_popup.visible
+	modal_open = modal_open or (_ideas_panel and _ideas_panel.visible) or (_projects_panel and _projects_panel.visible) or (_stocks_panel and _stocks_panel.visible)
+	if office:
+		if admin_open:
+			office.modulate = Color(1, 1, 1, 1)
 		else:
-			office_mgr.set_item_layout(id, xv, yv, sv)
-	sx.value_changed.connect(func(_v): apply.call())
-	sy.value_changed.connect(func(_v): apply.call())
-	ss.value_changed.connect(func(_v): apply.call())
-	return panel
+			office.modulate = Color(0.55, 0.55, 0.6, 1.0) if modal_open else Color(1, 1, 1, 1)
 
-func _make_slider(mn: float, mx: float, step: float, val: float) -> HSlider:
-	var s := HSlider.new()
-	s.min_value = mn
-	s.max_value = mx
-	s.step = step
-	s.value = val
-	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	s.custom_minimum_size = Vector2(0, 24)
-	return s
+func _on_minigame_available(kind: String) -> void:
+	_show_minigame_offer(kind)
 
-func _labeled(title: String, slider: HSlider) -> HBoxContainer:
-	var h := HBoxContainer.new()
+func _show_minigame_offer(kind: String) -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 30
+	add_child(layer)
+	var panel := Panel.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	panel.offset_left = -160
+	panel.offset_right = 160
+	panel.offset_top = 40
+	panel.offset_bottom = 160
+	layer.add_child(panel)
+	panel.add_theme_stylebox_override("panel", _make_flat(Color(0.96, 0.94, 0.91), 4, 10, Vector2(4, 4)))
+	var v := VBoxContainer.new()
+	v.set_anchors_preset(Control.PRESET_FULL_RECT)
+	panel.add_child(v)
 	var l := Label.new()
-	l.text = title
-	l.custom_minimum_size = Vector2(48, 0)
-	l.add_theme_color_override("font_color", Color(0.15, 0.15, 0.2))
-	h.add_child(l)
-	h.add_child(slider)
-	return h
+	l.text = "🐛 Баг в продакшене!" if kind == "bug_catch" else "Мини-игра"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_color_override("font_color", Color(0.1, 0.1, 0.15))
+	v.add_child(l)
+	var play := Button.new()
+	play.text = "Играть"
+	play.pressed.connect(func():
+		layer.queue_free()
+		_start_bug_minigame()
+	)
+	v.add_child(play)
+	var skip := Button.new()
+	skip.text = "Не сейчас"
+	skip.pressed.connect(func(): layer.queue_free())
+	v.add_child(skip)
+	get_tree().create_timer(30.0).timeout.connect(func():
+		if is_instance_valid(layer):
+			layer.queue_free()
+	)
+
+func _start_bug_minigame() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 35
+	add_child(layer)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.45)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(dim)
+	var hits := {"n": 0}
+	var time_left := {"t": 15.0}
+	var timer_l := Label.new()
+	timer_l.add_theme_font_size_override("font_size", 22)
+	timer_l.add_theme_color_override("font_color", Color(1, 1, 1))
+	timer_l.position = Vector2(20, 40)
+	layer.add_child(timer_l)
+	var hit_l := Label.new()
+	hit_l.text = "0/3"
+	hit_l.add_theme_font_size_override("font_size", 22)
+	hit_l.add_theme_color_override("font_color", Color(1, 0.9, 0.3))
+	hit_l.position = Vector2(20, 70)
+	layer.add_child(hit_l)
+	var bug := Button.new()
+	bug.text = "BUG"
+	bug.custom_minimum_size = Vector2(80, 48)
+	bug.add_theme_stylebox_override("normal", _make_flat(Color(1.0, 0.25, 0.25), 3, 8, Vector2(2, 2)))
+	bug.add_theme_color_override("font_color", Color(1, 1, 1))
+	layer.add_child(bug)
+	var vp := get_viewport().get_visible_rect().size
+	bug.position = Vector2(vp.x * 0.5, vp.y * 0.4)
+	var move_bug := func():
+		if not is_instance_valid(bug):
+			return
+		var tw := layer.create_tween()
+		var target := Vector2(randf_range(40, vp.x - 120), randf_range(120, vp.y - 200))
+		tw.tween_property(bug, "position", target, randf_range(0.4, 1.0))
+	bug.pressed.connect(func():
+		hits["n"] += 1
+		hit_l.text = "%d/3" % hits["n"]
+		if hits["n"] >= 3:
+			var reward := gm.grant_minigame_reward()
+			_spawn_floating_text("+" + NumberFormatter.format(reward), bug.global_position)
+			layer.queue_free()
+		else:
+			move_bug.call()
+	)
+	# tick
+	var tick := Timer.new()
+	tick.wait_time = 0.1
+	tick.timeout.connect(func():
+		time_left["t"] -= 0.1
+		timer_l.text = "%.0f сек" % time_left["t"]
+		if time_left["t"] <= 0.0:
+			layer.queue_free()
+	)
+	layer.add_child(tick)
+	tick.start()
+	# roam
+	var roam := Timer.new()
+	roam.wait_time = 0.8
+	roam.timeout.connect(move_bug)
+	layer.add_child(roam)
+	roam.start()
+	move_bug.call()
+
+func _on_claude_bonus(amount: float) -> void:
+	_spawn_floating_text("Клод +" + NumberFormatter.format(amount), Vector2(get_viewport().get_visible_rect().size.x * 0.5, 200))

@@ -1,9 +1,8 @@
 extends Control
 class_name OfficeManager
 
-## Living office: backgrounds by tier, upgrade sprites, decor, 4-pose idle cycles.
-
 signal tier_changed(tier_name: String)
+signal layout_item_moved(item_id: String, x: float, y: float)
 
 @onready var bg_rect: TextureRect = $BackgroundTexture
 @onready var items_layer: Control = $ItemsLayer
@@ -15,25 +14,33 @@ var theme_data: Dictionary = {}
 var layout: Dictionary = {}
 var backgrounds: Dictionary = {}
 var current_tier: String = "garage"
-var spawned_items: Dictionary = {}  # office_item_id -> TextureRect
+var spawned_items: Dictionary = {}
 var spawned_decor: Dictionary = {}
-var pose_textures: Dictionary = {}  # office_id -> Array[Texture2D]
-var pose_index: Dictionary = {}  # office_id -> int
-var pose_timers: Dictionary = {}  # office_id -> float (accumulator)
+var pose_textures: Dictionary = {}
+var pose_index: Dictionary = {}
+var pose_timers: Dictionary = {}
 var pose_fps: Dictionary = {}
-var roam_nodes: Dictionary = {}  # office_id -> {node, base_x, t}
+var roam_nodes: Dictionary = {}
 var idle_tweens: Dictionary = {}
+
+var admin_drag_mode: bool = false
+var _drag_id: String = ""
+var _drag_offset: Vector2 = Vector2.ZERO
+var current_room: String = "dev"
+var rooms_data: Array = []
+var item_room: Dictionary = {}
 
 func setup(manager: GameManager) -> void:
 	gm = manager
 	theme_data = gm.theme_data
 	layout = theme_data.get("office_layout", {})
 	backgrounds = theme_data.get("backgrounds", {})
+	rooms_data = theme_data.get("rooms", [])
+	_build_item_room_map()
 	gm.upgrades_changed.connect(_on_upgrades_changed)
 	gm.decor_changed.connect(_on_decor_changed)
 	load_layout_override()
 	_refresh_all()
-	# Layout after Control has real size
 	call_deferred("_reposition_all")
 
 func _reposition_all() -> void:
@@ -47,15 +54,19 @@ func _reposition_all() -> void:
 		_place_node(node, float(conf.get("x", 0.5)), float(conf.get("y", 0.5)), sz)
 		if roam_nodes.has(id):
 			roam_nodes[id]["base_x"] = node.position.x
-	var decor_defs: Array = theme_data.get("decor_items", [])
-	for d in decor_defs:
+	for d in theme_data.get("decor_items", []):
 		var id: String = d.get("id", "")
 		if spawned_decor.has(id):
 			var pos: Dictionary = d.get("position", {"x": 0.5, "y": 0.5})
-			_place_node(spawned_decor[id], float(pos.get("x", 0.5)), float(pos.get("y", 0.5)), Vector2(64, 64))
+			var sc2: float = float(d.get("scale", 1.0))
+			var sz2 := Vector2(64, 64) * sc2
+			var node2: Control = spawned_decor[id]
+			node2.size = sz2
+			node2.custom_minimum_size = sz2
+			_place_node(node2, float(pos.get("x", 0.5)), float(pos.get("y", 0.5)), sz2)
+	_apply_room_visibility()
 
 func _process(delta: float) -> void:
-	# Cycle character poses
 	for id in pose_timers.keys():
 		if not spawned_items.has(id):
 			continue
@@ -65,13 +76,13 @@ func _process(delta: float) -> void:
 		if pose_timers[id] >= interval:
 			pose_timers[id] = 0.0
 			_advance_pose(id)
-	# Roam AI robot
-	for id in roam_nodes.keys():
-		var info: Dictionary = roam_nodes[id]
-		info["t"] = float(info.get("t", 0.0)) + delta
-		var node: Control = info["node"]
-		var base_x: float = float(info["base_x"])
-		node.position.x = base_x + sin(info["t"] * 0.7) * 28.0
+	if not admin_drag_mode:
+		for id in roam_nodes.keys():
+			var info: Dictionary = roam_nodes[id]
+			info["t"] = float(info.get("t", 0.0)) + delta
+			var node: Control = info["node"]
+			var base_x: float = float(info["base_x"])
+			node.position.x = base_x + sin(info["t"] * 0.7) * 28.0
 
 func _advance_pose(office_id: String) -> void:
 	var frames: Array = pose_textures.get(office_id, [])
@@ -88,10 +99,12 @@ func _refresh_all() -> void:
 	_update_tier()
 	_sync_upgrade_items()
 	_sync_decor()
+	_apply_room_visibility()
 
 func _on_upgrades_changed() -> void:
 	_update_tier()
 	_sync_upgrade_items()
+	_apply_room_visibility()
 
 func _on_decor_changed() -> void:
 	_sync_decor()
@@ -122,6 +135,10 @@ func _compute_tier() -> String:
 	return "garage"
 
 func _update_tier() -> void:
+	if not rooms_data.is_empty() and current_room != "":
+		# room backgrounds handled by switch_room
+		_update_tier_label()
+		return
 	var new_tier := _compute_tier()
 	if new_tier == current_tier and bg_rect.texture != null:
 		return
@@ -129,62 +146,59 @@ func _update_tier() -> void:
 	if path != "" and ResourceLoader.exists(path):
 		var tex = load(path)
 		if tex:
-			if current_tier != new_tier and bg_rect.texture != null:
-				var tw := create_tween()
-				tw.tween_property(bg_rect, "modulate:a", 0.0, 0.35)
-				tw.tween_callback(func():
-					bg_rect.texture = tex
-					current_tier = new_tier
-					_update_tier_label()
-					tier_changed.emit(new_tier)
-				)
-				tw.tween_property(bg_rect, "modulate:a", 1.0, 0.45)
-			else:
-				bg_rect.texture = tex
-				current_tier = new_tier
-				_update_tier_label()
+			bg_rect.texture = tex
+			current_tier = new_tier
+			_update_tier_label()
+			tier_changed.emit(new_tier)
 	else:
 		current_tier = new_tier
 		_update_tier_label()
 
 func _update_tier_label() -> void:
+	if not tier_label:
+		return
+	if not rooms_data.is_empty():
+		for r in rooms_data:
+			if r.get("id", "") == current_room:
+				tier_label.text = str(r.get("name", current_room))
+				return
 	var names := {
-		"garage": "🏠 Гараж",
-		"coworking": "🏢 Коворкинг",
-		"office": "🏙️ Свой офис",
-		"skyscraper": "🌆 Небоскрёб"
+		"garage": "🏠 Гараж", "coworking": "🏢 Коворкинг",
+		"office": "🏙️ Свой офис", "skyscraper": "🌆 Небоскрёб"
 	}
-	if tier_label:
-		tier_label.text = names.get(current_tier, current_tier)
+	tier_label.text = names.get(current_tier, current_tier)
 
 func _sync_upgrade_items() -> void:
+	if admin_drag_mode:
+		return
 	for u in gm.upgrades_def:
-		var office_id: String = u.get("office_item", "")
-		if office_id == "":
+		var office_id = u.get("office_item", "")
+		if typeof(office_id) == TYPE_DICTIONARY:
+			office_id = str(office_id.get("id", u.get("id", "") + "_char"))
+		if office_id == null or str(office_id) == "":
 			continue
+		office_id = str(office_id)
 		var level: int = gm.get_upgrade_level(u.get("id", ""))
 		if level > 0:
 			if not spawned_items.has(office_id):
-				_spawn_item(office_id, layout.get(office_id, {}))
+				_spawn_item(office_id, layout.get(office_id, {"icon": u.get("icon", ""), "x": 0.5, "y": 0.5, "scale": 0.8}))
 		else:
 			if spawned_items.has(office_id):
 				_despawn_item(office_id)
 
 func _load_poses(conf: Dictionary) -> Array:
 	var result: Array = []
-	var poses: Array = conf.get("poses", [])
-	for p in poses:
+	for p in conf.get("poses", []):
 		if typeof(p) == TYPE_STRING and ResourceLoader.exists(p):
 			var t = load(p)
 			if t:
 				result.append(t)
-	# fallback to single icon
 	if result.is_empty():
 		var icon_path: String = conf.get("icon", "")
 		if icon_path != "" and ResourceLoader.exists(icon_path):
-			var t = load(icon_path)
-			if t:
-				result.append(t)
+			var t2 = load(icon_path)
+			if t2:
+				result.append(t2)
 	return result
 
 func _spawn_item(office_id: String, conf: Dictionary) -> void:
@@ -196,37 +210,32 @@ func _spawn_item(office_id: String, conf: Dictionary) -> void:
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	var sc: float = float(conf.get("scale", 0.75))
-	var size := Vector2(96, 96) * sc
-	tr.custom_minimum_size = size
-	tr.size = size
-	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tr.z_index = mini(int(conf.get("z", 0)), 20)  # stay under UI (z>=50)
+	var sz := Vector2(96, 96) * sc
+	tr.custom_minimum_size = sz
+	tr.size = sz
+	tr.mouse_filter = Control.MOUSE_FILTER_STOP if admin_drag_mode else Control.MOUSE_FILTER_IGNORE
+	tr.z_index = mini(int(conf.get("z", 0)), 20)
+	tr.set_meta("office_id", office_id)
+	tr.set_meta("is_decor", false)
+	tr.gui_input.connect(_on_item_gui_input.bind(office_id, false))
 	items_layer.add_child(tr)
 	spawned_items[office_id] = tr
 	pose_textures[office_id] = frames
 	pose_index[office_id] = 0
-	pose_timers[office_id] = randf() * 0.4  # desync
+	pose_timers[office_id] = randf() * 0.4
 	pose_fps[office_id] = float(conf.get("pose_fps", 2.0))
-
-	var px: float = float(conf.get("x", 0.5))
-	var py: float = float(conf.get("y", 0.5))
-	_place_node(tr, px, py, size)
-
-	# appear
+	_place_node(tr, float(conf.get("x", 0.5)), float(conf.get("y", 0.5)), sz)
 	tr.modulate.a = 0.0
-	var start_y := tr.position.y + 36
 	var end_y := tr.position.y
-	tr.position.y = start_y
+	tr.position.y += 36
 	var tw := create_tween()
 	tw.set_parallel(true)
 	tw.tween_property(tr, "modulate:a", 1.0, 0.3)
 	tw.tween_property(tr, "position:y", end_y, 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-
-	if conf.get("roam", false):
+	if conf.get("roam", false) and not admin_drag_mode:
 		roam_nodes[office_id] = {"node": tr, "base_x": tr.position.x, "t": randf() * TAU}
 
 func _place_node(node: Control, nx: float, ny: float, sprite_size: Vector2) -> void:
-	# Prefer real control size; fallback to viewport (CanvasLayer-safe)
 	var area := size
 	if area.x < 2.0 or area.y < 2.0:
 		area = get_viewport().get_visible_rect().size
@@ -249,9 +258,10 @@ func _despawn_item(office_id: String) -> void:
 		spawned_items.erase(office_id)
 
 func _sync_decor() -> void:
+	if admin_drag_mode:
+		return
 	var owned: Dictionary = gm.decor_owned
-	var decor_defs: Array = theme_data.get("decor_items", [])
-	for d in decor_defs:
+	for d in theme_data.get("decor_items", []):
 		var id: String = d.get("id", "")
 		if owned.get(id, false):
 			if not spawned_decor.has(id):
@@ -272,17 +282,22 @@ func _spawn_decor(def: Dictionary) -> void:
 	tr.texture = tex
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	var size := Vector2(64, 64)
-	tr.custom_minimum_size = size
-	tr.size = size
-	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sc: float = float(def.get("scale", 1.0))
+	var sz := Vector2(64, 64) * sc
+	tr.custom_minimum_size = sz
+	tr.size = sz
+	tr.mouse_filter = Control.MOUSE_FILTER_STOP if admin_drag_mode else Control.MOUSE_FILTER_IGNORE
 	tr.z_index = mini(int(def.get("z", 1)), 20)
-	var pos: Dictionary = def.get("position", {"x": 0.5, "y": 0.5})
+	var decor_id: String = def.get("id", "")
+	tr.set_meta("office_id", decor_id)
+	tr.set_meta("is_decor", true)
+	tr.gui_input.connect(_on_item_gui_input.bind(decor_id, true))
 	decor_layer.add_child(tr)
-	spawned_decor[def.get("id", "")] = tr
-	_place_node(tr, float(pos.get("x", 0.5)), float(pos.get("y", 0.5)), size)
+	spawned_decor[decor_id] = tr
+	var pos: Dictionary = def.get("position", {"x": 0.5, "y": 0.5})
+	_place_node(tr, float(pos.get("x", 0.5)), float(pos.get("y", 0.5)), sz)
 	tr.modulate.a = 0.0
-	tr.pivot_offset = size / 2
+	tr.pivot_offset = sz / 2
 	tr.scale = Vector2(0.5, 0.5)
 	var tw := create_tween()
 	tw.set_parallel(true)
@@ -291,25 +306,9 @@ func _spawn_decor(def: Dictionary) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
-		for id in spawned_items:
-			var conf: Dictionary = layout.get(id, {})
-			var node: Control = spawned_items[id]
-			var sc: float = float(conf.get("scale", 0.75))
-			var sz := Vector2(96, 96) * sc
-			node.size = sz
-			node.custom_minimum_size = sz
-			_place_node(node, float(conf.get("x", 0.5)), float(conf.get("y", 0.5)), sz)
-			if roam_nodes.has(id):
-				roam_nodes[id]["base_x"] = node.position.x
-		var decor_defs: Array = theme_data.get("decor_items", [])
-		for d in decor_defs:
-			var id: String = d.get("id", "")
-			if spawned_decor.has(id):
-				var pos: Dictionary = d.get("position", {"x": 0.5, "y": 0.5})
-				_place_node(spawned_decor[id], float(pos.get("x", 0.5)), float(pos.get("y", 0.5)), Vector2(64, 64))
+		_reposition_all()
 
-
-# ---------- Admin / layout editing ----------
+# ---------- Admin / layout ----------
 
 func get_layout_ids() -> Array:
 	var ids: Array = []
@@ -319,9 +318,7 @@ func get_layout_ids() -> Array:
 	return ids
 
 func get_item_layout(id: String) -> Dictionary:
-	if layout.has(id):
-		return layout[id].duplicate(true)
-	return {}
+	return layout.get(id, {}).duplicate(true)
 
 func set_item_layout(id: String, x: float, y: float, scale: float) -> void:
 	if not layout.has(id):
@@ -329,7 +326,6 @@ func set_item_layout(id: String, x: float, y: float, scale: float) -> void:
 	layout[id]["x"] = clampf(x, 0.0, 1.0)
 	layout[id]["y"] = clampf(y, 0.0, 1.0)
 	layout[id]["scale"] = clampf(scale, 0.15, 3.0)
-	# live apply
 	if spawned_items.has(id):
 		var conf: Dictionary = layout[id]
 		var node: Control = spawned_items[id]
@@ -337,21 +333,12 @@ func set_item_layout(id: String, x: float, y: float, scale: float) -> void:
 		var sz := Vector2(96, 96) * sc
 		node.size = sz
 		node.custom_minimum_size = sz
-		_place_node(node, float(conf.get("x", 0.5)), float(conf.get("y", 0.5)), sz)
+		_place_node(node, float(conf["x"]), float(conf["y"]), sz)
 		if roam_nodes.has(id):
 			roam_nodes[id]["base_x"] = node.position.x
-	# decor keyed by same id sometimes
-	if spawned_decor.has(id):
-		var conf2: Dictionary = layout[id]
-		var node2: Control = spawned_decor[id]
-		var sc2: float = float(conf2.get("scale", 0.7))
-		var sz2 := Vector2(64, 64) * sc2
-		node2.size = sz2
-		node2.custom_minimum_size = sz2
-		_place_node(node2, float(conf2.get("x", 0.5)), float(conf2.get("y", 0.5)), sz2)
+	layout_item_moved.emit(id, float(layout[id]["x"]), float(layout[id]["y"]))
 
 func set_decor_layout(id: String, x: float, y: float, scale: float = 1.0) -> void:
-	# update theme_data decor_items position + local runtime
 	for d in theme_data.get("decor_items", []):
 		if d.get("id", "") == id:
 			d["position"] = {"x": clampf(x, 0.0, 1.0), "y": clampf(y, 0.0, 1.0)}
@@ -363,6 +350,7 @@ func set_decor_layout(id: String, x: float, y: float, scale: float = 1.0) -> voi
 		node.size = sz
 		node.custom_minimum_size = sz
 		_place_node(node, x, y, sz)
+	layout_item_moved.emit(id, x, y)
 
 func export_layout_dict() -> Dictionary:
 	var out := {"office_layout": {}, "decor_positions": {}}
@@ -384,11 +372,9 @@ func export_layout_dict() -> Dictionary:
 	return out
 
 func save_layout_override() -> void:
-	var data := export_layout_dict()
-	var path := "user://office_layout_override.json"
-	var f := FileAccess.open(path, FileAccess.WRITE)
+	var f := FileAccess.open("user://office_layout_override.json", FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify(data, "\t"))
+		f.store_string(JSON.stringify(export_layout_dict(), "\t"))
 		f.close()
 
 func load_layout_override() -> void:
@@ -404,23 +390,21 @@ func load_layout_override() -> void:
 	if json.parse(txt) != OK:
 		return
 	var data: Dictionary = json.data
-	var ol: Dictionary = data.get("office_layout", {})
-	for id in ol.keys():
+	for id in data.get("office_layout", {}).keys():
 		if not layout.has(id):
 			layout[id] = {}
-		layout[id]["x"] = float(ol[id].get("x", layout[id].get("x", 0.5)))
-		layout[id]["y"] = float(ol[id].get("y", layout[id].get("y", 0.5)))
-		layout[id]["scale"] = float(ol[id].get("scale", layout[id].get("scale", 0.75)))
+		var o: Dictionary = data["office_layout"][id]
+		layout[id]["x"] = float(o.get("x", 0.5))
+		layout[id]["y"] = float(o.get("y", 0.5))
+		layout[id]["scale"] = float(o.get("scale", 0.75))
 	var dp: Dictionary = data.get("decor_positions", {})
 	for d in theme_data.get("decor_items", []):
 		var id: String = d.get("id", "")
 		if dp.has(id):
 			d["position"] = {"x": float(dp[id].get("x", 0.5)), "y": float(dp[id].get("y", 0.5))}
 			d["scale"] = float(dp[id].get("scale", 1.0))
-	_reposition_all()
 
 func admin_show_all_items() -> void:
-	# Spawn every layout item for positioning, even if not owned
 	for id in layout.keys():
 		if not spawned_items.has(id):
 			_spawn_item(id, layout[id])
@@ -432,3 +416,142 @@ func admin_show_all_items() -> void:
 
 func get_layout_json_text() -> String:
 	return JSON.stringify(export_layout_dict(), "\t")
+
+func set_admin_drag_mode(enabled: bool) -> void:
+	admin_drag_mode = enabled
+	_drag_id = ""
+	if enabled:
+		admin_show_all_items()
+		roam_nodes.clear()
+	for id in spawned_items:
+		var n: Control = spawned_items[id]
+		n.mouse_filter = Control.MOUSE_FILTER_STOP if enabled else Control.MOUSE_FILTER_IGNORE
+		n.modulate = Color(1.2, 1.15, 0.9, 1.0) if enabled else Color(1, 1, 1, 1)
+		n.visible = true
+	for id in spawned_decor:
+		var n2: Control = spawned_decor[id]
+		n2.mouse_filter = Control.MOUSE_FILTER_STOP if enabled else Control.MOUSE_FILTER_IGNORE
+		n2.modulate = Color(1.2, 1.15, 0.9, 1.0) if enabled else Color(1, 1, 1, 1)
+		n2.visible = true
+	if not enabled:
+		_sync_upgrade_items()
+		_sync_decor()
+		_apply_room_visibility()
+
+func _on_item_gui_input(event: InputEvent, item_id: String, is_decor: bool) -> void:
+	if not admin_drag_mode:
+		return
+	var node: Control = spawned_items.get(item_id, spawned_decor.get(item_id))
+	if not node:
+		return
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.pressed:
+				_drag_id = item_id
+				_drag_offset = node.get_global_mouse_position() - node.global_position
+				node.z_index = 50
+			else:
+				if _drag_id == item_id:
+					node.z_index = mini(int((layout.get(item_id, {}) if not is_decor else {}).get("z", 5)), 20)
+					_commit_drag(item_id, is_decor)
+					_drag_id = ""
+			accept_event()
+	elif event is InputEventMouseMotion and _drag_id == item_id:
+		node.global_position = node.get_global_mouse_position() - _drag_offset
+		accept_event()
+	elif event is InputEventScreenTouch:
+		var st := event as InputEventScreenTouch
+		if st.pressed:
+			_drag_id = item_id
+			_drag_offset = st.position - node.position
+		else:
+			if _drag_id == item_id:
+				_commit_drag(item_id, is_decor)
+				_drag_id = ""
+		accept_event()
+	elif event is InputEventScreenDrag and _drag_id == item_id:
+		node.position = (event as InputEventScreenDrag).position - _drag_offset
+		accept_event()
+
+func _commit_drag(item_id: String, is_decor: bool) -> void:
+	var node: Control = spawned_items.get(item_id, spawned_decor.get(item_id))
+	if not node:
+		return
+	var area := size
+	if area.x < 2.0 or area.y < 2.0:
+		area = get_viewport().get_visible_rect().size
+	var center := node.position + node.size * 0.5
+	var nx := clampf(center.x / area.x, 0.0, 1.0)
+	var ny := clampf(center.y / area.y, 0.0, 1.0)
+	if is_decor:
+		var sc := 1.0
+		for d in theme_data.get("decor_items", []):
+			if d.get("id", "") == item_id:
+				sc = float(d.get("scale", 1.0))
+				break
+		set_decor_layout(item_id, nx, ny, sc)
+	else:
+		var sc2 := float(layout.get(item_id, {}).get("scale", 0.75))
+		set_item_layout(item_id, nx, ny, sc2)
+	var tw := create_tween()
+	tw.tween_property(node, "modulate", Color(0.5, 1.0, 0.55, 1.0), 0.08)
+	tw.tween_property(node, "modulate", Color(1.2, 1.15, 0.9, 1.0), 0.2)
+
+func _build_item_room_map() -> void:
+	item_room.clear()
+	for id in layout.keys():
+		if layout[id].has("room"):
+			item_room[id] = str(layout[id]["room"])
+	var defaults := {
+		"junior_char": "dev", "middle_char": "dev", "senior_char": "dev",
+		"claude_char": "dev", "keyboard_item": "dev", "coffee_item": "dev", "ide_item": "dev",
+		"devops_char": "infra", "qa_char": "infra", "ai_robot": "infra",
+		"pm_char": "management", "teamlead_char": "management", "cto_char": "management"
+	}
+	for k in defaults:
+		if not item_room.has(k):
+			item_room[k] = defaults[k]
+	for room in rooms_data:
+		var rid: String = room.get("id", "dev")
+		for slot in room.get("slots", []):
+			for uid in slot.get("allowed_upgrades", []):
+				for u in theme_data.get("upgrades", []):
+					if u.get("id", "") == uid:
+						var oid = u.get("office_item", "")
+						if typeof(oid) == TYPE_DICTIONARY:
+							oid = str(oid.get("id", ""))
+						oid = str(oid)
+						if oid != "":
+							item_room[oid] = rid
+
+func switch_room(room_id: String) -> void:
+	current_room = room_id
+	for room in rooms_data:
+		if room.get("id", "") == room_id:
+			var bg: String = str(room.get("background", ""))
+			if bg != "" and ResourceLoader.exists(bg):
+				var tex = load(bg)
+				if tex and bg_rect:
+					bg_rect.texture = tex
+			break
+	_update_tier_label()
+	_apply_room_visibility()
+
+func _apply_room_visibility() -> void:
+	if admin_drag_mode:
+		for id in spawned_items:
+			spawned_items[id].visible = true
+		for id in spawned_decor:
+			spawned_decor[id].visible = true
+		return
+	if rooms_data.is_empty():
+		return
+	for id in spawned_items:
+		var room := str(item_room.get(id, "dev"))
+		spawned_items[id].visible = (room == current_room)
+	for id in spawned_decor:
+		spawned_decor[id].visible = true
+
+func get_rooms() -> Array:
+	return rooms_data
