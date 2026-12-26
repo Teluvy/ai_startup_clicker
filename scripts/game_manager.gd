@@ -133,16 +133,12 @@ func _process(delta: float) -> void:
 		_recalculate_stats()
 
 func _load_theme() -> void:
-	var load_path := theme_path
-	# Admin-saved theme takes priority
-	if FileAccess.file_exists("user://theme_config.json"):
-		load_path = "user://theme_config.json"
-	if not FileAccess.file_exists(load_path):
-		if not FileAccess.file_exists(theme_path):
-			push_error("Theme file not found: " + theme_path)
-			return
-		load_path = theme_path
-	var file := FileAccess.open(load_path, FileAccess.READ)
+	# Always load catalog from res:// so shop/rooms content updates ship with the build.
+	# user://theme_config.json only merges layout positions (admin edits), never replaces the catalog wholesale.
+	if not FileAccess.file_exists(theme_path):
+		push_error("Theme file not found: " + theme_path)
+		return
+	var file := FileAccess.open(theme_path, FileAccess.READ)
 	var text := file.get_as_text()
 	file.close()
 	var json := JSON.new()
@@ -150,6 +146,7 @@ func _load_theme() -> void:
 		push_error("Failed to parse theme JSON")
 		return
 	theme_data = json.data
+	_merge_user_theme_layout()
 	resource_name = theme_data.get("resource_name", "Resource")
 	var cb: Dictionary = theme_data.get("click_button", {})
 	click_base_value = float(cb.get("base_value", 1.0))
@@ -160,6 +157,72 @@ func _load_theme() -> void:
 	achievements_def = theme_data.get("achievements", [])
 	market_stocks = theme_data.get("market_stocks", [])
 	skills_def = theme_data.get("skills", [])
+
+func _merge_user_theme_layout() -> void:
+	var user_path := "user://theme_config.json"
+	if not FileAccess.file_exists(user_path):
+		return
+	var f := FileAccess.open(user_path, FileAccess.READ)
+	if not f:
+		return
+	var txt := f.get_as_text()
+	f.close()
+	var j := JSON.new()
+	if j.parse(txt) != OK or typeof(j.data) != TYPE_DICTIONARY:
+		return
+	var user: Dictionary = j.data
+	# If catalog is outdated, drop stale user catalog fields (keep only layout merges)
+	var base_ver := int(theme_data.get("catalog_version", 0))
+	var user_ver := int(user.get("catalog_version", 0))
+	# office_layout positions
+	if user.has("office_layout") and typeof(user["office_layout"]) == TYPE_DICTIONARY:
+		var ol: Dictionary = theme_data.get("office_layout", {})
+		for id in user["office_layout"].keys():
+			ol[id] = user["office_layout"][id]
+		theme_data["office_layout"] = ol
+	# Per-room decor positions by id (do not replace item list)
+	if user.has("rooms") and typeof(user["rooms"]) == TYPE_ARRAY:
+		var user_rooms: Array = user["rooms"]
+		var base_rooms: Array = theme_data.get("rooms", [])
+		for br in base_rooms:
+			var rid: String = str(br.get("id", ""))
+			var user_room := {}
+			for ur in user_rooms:
+				if str(ur.get("id", "")) == rid:
+					user_room = ur
+					break
+			if user_room.is_empty():
+				continue
+			var pos_by_id := {}
+			for ud in user_room.get("decor_items", []):
+				pos_by_id[str(ud.get("id", ""))] = ud
+			for bd in br.get("decor_items", []):
+				var did: String = str(bd.get("id", ""))
+				if pos_by_id.has(did):
+					var u: Dictionary = pos_by_id[did]
+					if u.has("position"):
+						bd["position"] = u["position"]
+					if u.has("scale"):
+						bd["scale"] = u["scale"]
+					if u.has("z"):
+						bd["z"] = u["z"]
+		theme_data["rooms"] = base_rooms
+	# achievement wall positions
+	if user.has("achievements") and typeof(user["achievements"]) == TYPE_ARRAY:
+		var by_id := {}
+		for a in user["achievements"]:
+			by_id[str(a.get("id", ""))] = a
+		for a2 in theme_data.get("achievements", []):
+			var aid: String = str(a2.get("id", ""))
+			if by_id.has(aid):
+				var ua: Dictionary = by_id[aid]
+				if ua.has("wall_position"):
+					a2["wall_position"] = ua["wall_position"]
+				if ua.has("scale"):
+					a2["scale"] = ua["scale"]
+	# stale full user override: rewrite user file catalog version marker next admin save
+	if user_ver < base_ver:
+		push_warning("user://theme_config.json catalog older than res:// — using packaged decor catalog")
 
 func get_ui_text(key: String, default: String = "") -> String:
 	return theme_data.get("ui_texts", {}).get(key, default)
@@ -239,6 +302,17 @@ func buy_decor(id: String) -> bool:
 		return false
 	_add_resource(-get_decor_cost(id))
 	decor_owned[id] = true
+	decor_changed.emit()
+	save_game()
+	return true
+
+func sell_decor(id: String, refund_ratio: float = 0.5) -> bool:
+	if not decor_owned.get(id, false):
+		return false
+	decor_owned[id] = false
+	var refund := get_decor_cost(id) * clampf(refund_ratio, 0.0, 1.0)
+	if refund > 0.0:
+		_add_resource(refund)
 	decor_changed.emit()
 	save_game()
 	return true

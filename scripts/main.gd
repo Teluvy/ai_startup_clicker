@@ -405,8 +405,20 @@ func _make_decor_row(def: Dictionary) -> PanelContainer:
 		if gm.buy_decor(id):
 			_update_decor_items()
 	)
+	var sell_btn := Button.new()
+	sell_btn.name = "SellBtn"
+	sell_btn.custom_minimum_size = Vector2(100, 36)
+	sell_btn.text = "Убрать"
+	sell_btn.visible = false
+	sell_btn.add_theme_stylebox_override("normal", _make_flat(Color(0.75, 0.3, 0.3), 3, 6, Vector2(2, 2)))
+	sell_btn.add_theme_color_override("font_color", Color(1, 1, 1))
+	sell_btn.pressed.connect(func():
+		if gm.sell_decor(id):
+			_update_decor_items()
+	)
 	buy_col.add_child(cost_l)
 	buy_col.add_child(buy_btn)
+	buy_col.add_child(sell_btn)
 	hbox.add_child(buy_col)
 	panel.set_meta("decor_id", id)
 	return panel
@@ -418,18 +430,25 @@ func _update_decor_items() -> void:
 		var id: String = row.get_meta("decor_id")
 		var cost_l: Label = row.find_child("Cost", true, false)
 		var buy_btn: Button = row.find_child("BuyBtn", true, false)
+		var sell_btn: Button = row.find_child("SellBtn", true, false)
 		if gm.is_decor_owned(id):
 			if cost_l:
-				cost_l.text = "✓ Куплено"
+				var refund := gm.get_decor_cost(id) * 0.5
+				cost_l.text = "✓ Есть · возврат " + NumberFormatter.format(refund)
 			if buy_btn:
-				buy_btn.disabled = true
-				buy_btn.text = "Есть"
+				buy_btn.visible = false
+			if sell_btn:
+				sell_btn.visible = true
+				sell_btn.disabled = false
 		else:
 			if cost_l:
 				cost_l.text = NumberFormatter.format(gm.get_decor_cost(id)) + " " + gm.resource_name
 			if buy_btn:
+				buy_btn.visible = true
 				buy_btn.disabled = not gm.can_buy_decor(id)
 				buy_btn.text = "Купить"
+			if sell_btn:
+				sell_btn.visible = false
 
 func _on_offline_earnings(amount: float) -> void:
 	var template: String = gm.get_ui_text("offline_popup_text", "Ваша команда написала {amount} строк кода!")
@@ -691,7 +710,7 @@ func _build_side_admin_panel() -> void:
 	var scale_slider := HSlider.new()
 	scale_slider.name = "AdminScale"
 	scale_slider.min_value = 0.2
-	scale_slider.max_value = 2.5
+	scale_slider.max_value = 5.0
 	scale_slider.step = 0.05
 	scale_slider.value = 0.85
 	scale_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL

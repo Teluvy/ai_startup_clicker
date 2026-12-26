@@ -489,7 +489,7 @@ func set_item_layout(id: String, x: float, y: float, scale: float) -> void:
 		layout[id] = {}
 	layout[id]["x"] = clampf(x, 0.0, 1.0)
 	layout[id]["y"] = clampf(y, 0.0, 1.0)
-	layout[id]["scale"] = clampf(scale, 0.15, 3.0)
+	layout[id]["scale"] = clampf(scale, 0.15, 6.0)
 	if spawned_items.has(id):
 		var conf: Dictionary = layout[id]
 		var node: Control = spawned_items[id]
@@ -513,7 +513,7 @@ func set_item_layout(id: String, x: float, y: float, scale: float) -> void:
 func set_decor_layout(id: String, x: float, y: float, scale: float = 1.0) -> void:
 	x = clampf(x, 0.0, 1.0)
 	y = clampf(y, 0.0, 1.0)
-	scale = clampf(scale, 0.15, 3.0)
+	scale = clampf(scale, 0.15, 6.0)
 	# Update current room decor entry
 	var updated := false
 	for room in rooms_data:
@@ -548,6 +548,7 @@ func set_decor_layout(id: String, x: float, y: float, scale: float = 1.0) -> voi
 			break
 	_rebuild_room_decor_defs()
 	theme_data["rooms"] = rooms_data
+	theme_data["catalog_version"] = int(theme_data.get("catalog_version", 2))
 	if spawned_decor.has(id):
 		var node: Control = spawned_decor[id]
 		var sz := Vector2(64, 64) * scale
@@ -660,7 +661,7 @@ func save_theme_to_disk() -> Dictionary:
 	return {"ok": false, "msg": "Не удалось записать файлы темы"}
 
 func load_layout_override() -> void:
-	# Prefer full theme override written by admin
+	# Layout-only merge from user://. Catalog (decor list) always stays from res:// theme already in theme_data.
 	var theme_user := "user://theme_config.json"
 	if FileAccess.file_exists(theme_user):
 		var f0 := FileAccess.open(theme_user, FileAccess.READ)
@@ -670,20 +671,50 @@ func load_layout_override() -> void:
 			var j0 := JSON.new()
 			if j0.parse(txt0) == OK and typeof(j0.data) == TYPE_DICTIONARY:
 				var td: Dictionary = j0.data
-				# merge key layout fields into live theme
-				if td.has("office_layout"):
-					theme_data["office_layout"] = td["office_layout"]
-					layout = td["office_layout"].duplicate(true)
-				if td.has("rooms"):
-					theme_data["rooms"] = td["rooms"]
-					rooms_data = td["rooms"]
+				if td.has("office_layout") and typeof(td["office_layout"]) == TYPE_DICTIONARY:
+					for id in td["office_layout"].keys():
+						layout[id] = td["office_layout"][id]
+					theme_data["office_layout"] = layout.duplicate(true)
+				# Merge positions into existing room decor by id (keep packaged item list)
+				if td.has("rooms") and typeof(td["rooms"]) == TYPE_ARRAY:
+					for br in rooms_data:
+						var rid: String = str(br.get("id", ""))
+						var user_room := {}
+						for ur in td["rooms"]:
+							if str(ur.get("id", "")) == rid:
+								user_room = ur
+								break
+						if user_room.is_empty():
+							continue
+						var pos_by_id := {}
+						for ud in user_room.get("decor_items", []):
+							pos_by_id[str(ud.get("id", ""))] = ud
+						for bd in br.get("decor_items", []):
+							var did: String = str(bd.get("id", ""))
+							if pos_by_id.has(did):
+								var u: Dictionary = pos_by_id[did]
+								if u.has("position"):
+									bd["position"] = u["position"]
+								if u.has("scale"):
+									bd["scale"] = u["scale"]
+					theme_data["rooms"] = rooms_data
 					_rebuild_room_decor_defs()
-				if td.has("achievements") and gm:
-					gm.achievements_def = td["achievements"]
-					theme_data["achievements"] = td["achievements"]
+				if td.has("achievements") and gm and typeof(td["achievements"]) == TYPE_ARRAY:
+					var by_id := {}
+					for a in td["achievements"]:
+						by_id[str(a.get("id", ""))] = a
+					for a2 in gm.achievements_def:
+						var aid: String = str(a2.get("id", ""))
+						if by_id.has(aid):
+							var ua: Dictionary = by_id[aid]
+							if ua.has("wall_position"):
+								a2["wall_position"] = ua["wall_position"]
+							if ua.has("scale"):
+								a2["scale"] = ua["scale"]
+					theme_data["achievements"] = gm.achievements_def
 				if gm:
 					gm.theme_data = theme_data
-				return
+				# do not return early — still allow office_layout_override.json below
 	var path := "user://office_layout_override.json"
 	if not FileAccess.file_exists(path):
 		return

@@ -1,935 +1,1661 @@
 {
-	"achievements": [
-		{
-			"id": "ach_1m",
-			"name": "Первый миллион",
-			"reward_text": "🥉 Первый миллион",
-			"scale": 0.9,
-			"sprite": "res://themes/ai_startup/sprites/achievements/bronze_cert.png",
-			"threshold": 1000000.0,
-			"wall_position": {
-				"x": 0.505000008477105,
-				"y": 0.328648638725281
-			}
-		},
-		{
-			"id": "ach_100m",
-			"name": "Сотня миллионов",
-			"reward_text": "🥈 Сотня миллионов",
-			"scale": 0.9,
-			"sprite": "res://themes/ai_startup/sprites/achievements/silver_cert.png",
-			"threshold": 100000000.0,
-			"wall_position": {
-				"x": 0.50461540222168,
-				"y": 0.379189133644104
-			}
-		},
-		{
-			"id": "ach_1b",
-			"name": "Миллиардер",
-			"reward_text": "🥇 Миллиардер",
-			"scale": 0.9,
-			"sprite": "res://themes/ai_startup/sprites/achievements/gold_cert.png",
-			"threshold": 1000000000.0,
-			"wall_position": {
-				"x": 0.504230795966254,
-				"y": 0.436756753921509
-			}
-		},
-		{
-			"id": "ach_100b",
-			"name": "Дека-миллиардер",
-			"reward_text": "💎 Дека-миллиардер",
-			"sprite": "res://themes/ai_startup/sprites/achievements/diamond_cert.png",
-			"threshold": 100000000000.0,
-			"wall_position": {
-				"x": 0.6,
-				"y": 0.27
-			}
-		},
-		{
-			"id": "ach_1t",
-			"name": "Триллионер",
-			"reward_text": "👑 Триллионер",
-			"sprite": "res://themes/ai_startup/sprites/achievements/royal_cert.png",
-			"threshold": 1000000000000.0,
-			"wall_position": {
-				"x": 0.74,
-				"y": 0.28
-			}
-		}
-	],
-	"backgrounds": {
-		"coworking": "res://themes/ai_startup/backgrounds/bg_coworking.png",
-		"garage": "res://themes/ai_startup/backgrounds/bg_garage.png",
-		"office": "res://themes/ai_startup/backgrounds/bg_office.png",
-		"skyscraper": "res://themes/ai_startup/backgrounds/bg_skyscraper.png"
-	},
-	"click_button": {
-		"base_value": 1.0,
-		"icon": "res://themes/ai_startup/sprites/laptop.png",
-		"sound": "",
-		"text": "Написать код"
-	},
-	"decor_items": [
-		{
-			"animation": "sway",
-			"cost": 500.0,
-			"description": "Выживает даже без полива",
-			"icon": "res://themes/ai_startup/sprites/plant.png",
-			"id": "plant",
-			"name": "Кактус",
-			"position": {
-				"x": 0.15,
-				"y": 0.75
-			},
-			"scale": 1.0,
-			"sprite": "res://themes/ai_startup/sprites/plant.png"
-		},
-		{
-			"animation": "static",
-			"cost": 5000.0,
-			"description": "Никто не помнит, что тут написано",
-			"icon": "res://themes/ai_startup/sprites/whiteboard.png",
-			"id": "whiteboard",
-			"name": "Доска с архитектурой",
-			"position": {
-				"x": 0.2,
-				"y": 0.347567558288574
-			},
-			"scale": 1.0,
-			"sprite": "res://themes/ai_startup/sprites/whiteboard.png"
-		},
-		{
-			"animation": "blink",
-			"cost": 500000.0,
-			"description": "Гудит, как кот",
-			"icon": "res://themes/ai_startup/sprites/server.png",
-			"id": "server_rack",
-			"name": "Серверная стойка",
-			"position": {
-				"x": 0.861182996961806,
-				"y": 0.633368015289307
-			},
-			"scale": 1.0,
-			"sprite": "res://themes/ai_startup/sprites/server.png"
-		},
-		{
-			"animation": "static",
-			"cost": 100000000.0,
-			"description": "Время — деньги",
-			"icon": "res://themes/ai_startup/sprites/rolex.png",
-			"id": "rolex",
-			"name": "Rolex на стене",
-			"position": {
-				"x": 0.515498352050781,
-				"y": 0.263866949081421
-			},
-			"scale": 1.0,
-			"sprite": "res://themes/ai_startup/sprites/rolex.png"
-		},
-		{
-			"animation": "static",
-			"cost": 500000000.0,
-			"description": "Паркуется только на месте для инвалидов",
-			"icon": "res://themes/ai_startup/sprites/tesla.png",
-			"id": "tesla",
-			"name": "Tesla в окне",
-			"position": {
-				"x": 0.5,
-				"y": 0.4
-			},
-			"scale": 1.0,
-			"sprite": "res://themes/ai_startup/sprites/tesla.png"
-		},
-		{
-			"animation": "sway",
-			"cost": 2500.0,
-			"description": "Правый угол у пола",
-			"icon": "res://themes/ai_startup/sprites/plant.png",
-			"id": "plant_big",
-			"name": "Большой кактус",
-			"position": {
-				"x": 0.88076900906033,
-				"y": 0.717837858200073
-			},
-			"scale": 1.0,
-			"sprite": "res://themes/ai_startup/sprites/plant.png",
-			"z": 2.0
-		}
-	],
-	"ideas": [
-		{
-			"cost": 50000.0,
-			"description": "×2 к клику на 5 мин",
-			"effect": {
-				"duration_seconds": 300.0,
-				"multiplier": 2.0,
-				"stat": "click_value",
-				"type": "temp"
-			},
-			"id": "idea_refactor",
-			"name": "Рефакторинг",
-			"risk": "none"
-		},
-		{
-			"cost": 100000.0,
-			"description": "70% ×3 / 30% ×0.5 автодоход 10 мин",
-			"effect": {
-				"outcomes": [
-					{
-						"chance": 0.7,
-						"duration_seconds": 600.0,
-						"multiplier": 3.0,
-						"stat": "auto_income"
-					},
-					{
-						"chance": 0.3,
-						"duration_seconds": 600.0,
-						"multiplier": 0.5,
-						"stat": "auto_income"
-					}
-				],
-				"type": "random"
-			},
-			"id": "idea_hype",
-			"name": "Хайп-тренинг",
-			"risk": "medium"
-		},
-		{
-			"cost": 1000000.0,
-			"description": "40% ×10 / 60% ×0.3 автодоход 30 мин",
-			"effect": {
-				"outcomes": [
-					{
-						"chance": 0.4,
-						"duration_seconds": 1800.0,
-						"multiplier": 10.0,
-						"stat": "auto_income"
-					},
-					{
-						"chance": 0.6,
-						"duration_seconds": 1800.0,
-						"multiplier": 0.3,
-						"stat": "auto_income"
-					}
-				],
-				"type": "random"
-			},
-			"id": "idea_pivot",
-			"name": "Пивот стартапа",
-			"risk": "high"
-		}
-	],
-	"market_stocks": [
-		{
-			"base_price": 500000.0,
-			"color": "#76B900",
-			"name": "N-Vidia Systems",
-			"ticker": "NVDA",
-			"trend": 0.01,
-			"volatility": 0.15
-		},
-		{
-			"base_price": 200000.0,
-			"color": "#D4A373",
-			"name": "Anthropic AI",
-			"ticker": "ANTH",
-			"trend": 0.02,
-			"volatility": 0.1
-		},
-		{
-			"base_price": 150000.0,
-			"color": "#10A37F",
-			"name": "OpenAI Labs",
-			"ticker": "OPEN",
-			"trend": 0.02,
-			"volatility": 0.15
-		},
-		{
-			"base_price": 800000.0,
-			"color": "#4285F4",
-			"name": "Googol Inc.",
-			"ticker": "GOOG",
-			"trend": 0.005,
-			"volatility": 0.05
-		},
-		{
-			"base_price": 1000000.0,
-			"color": "#A2AAAD",
-			"name": "Apple Core",
-			"ticker": "APPL",
-			"trend": 0.005,
-			"volatility": 0.05
-		},
-		{
-			"base_price": 300000.0,
-			"color": "#CC0000",
-			"name": "Tessla Motors",
-			"ticker": "TSLA",
-			"trend": 0.0,
-			"volatility": 0.2
-		},
-		{
-			"base_price": 400000.0,
-			"color": "#0668E1",
-			"name": "MetaVerse Corp",
-			"ticker": "META",
-			"trend": 0.01,
-			"volatility": 0.1
-		},
-		{
-			"base_price": 700000.0,
-			"color": "#00A4EF",
-			"name": "MicroSoftworks",
-			"ticker": "MSFT",
-			"trend": 0.008,
-			"volatility": 0.05
-		},
-		{
-			"base_price": 900000.0,
-			"color": "#FF9900",
-			"name": "Amazonia",
-			"ticker": "AMZN",
-			"trend": 0.01,
-			"volatility": 0.1
-		},
-		{
-			"base_price": 2000000.0,
-			"color": "#2C3E50",
-			"name": "Berkshire Hath",
-			"ticker": "BRK",
-			"trend": 0.003,
-			"volatility": 0.03
-		}
-	],
-	"office_layout": {
-		"ach_100m": {
-			"scale": 0.9,
-			"x": 0.50461540222168,
-			"y": 0.379189133644104
-		},
-		"ach_1b": {
-			"scale": 0.9,
-			"x": 0.504230795966254,
-			"y": 0.436756753921509
-		},
-		"ach_1m": {
-			"scale": 0.9,
-			"x": 0.505000008477105,
-			"y": 0.328648638725281
-		},
-		"ai_robot": {
-			"icon": "res://themes/ai_startup/sprites/ai.png",
-			"idle": true,
-			"pose_fps": 3.5,
-			"poses": [
-				"res://themes/ai_startup/sprites/characters/ai/pose_0.png",
-				"res://themes/ai_startup/sprites/characters/ai/pose_1.png",
-				"res://themes/ai_startup/sprites/characters/ai/pose_2.png",
-				"res://themes/ai_startup/sprites/characters/ai/pose_3.png"
-			],
-			"roam": true,
-			"room": "infra",
-			"scale": 2.5,
-			"x": 0.429486931694878,
-			"y": 0.680253458023071,
-			"z": 6.0
-		},
-		"claude_char": {
-			"icon": "res://themes/ai_startup/sprites/characters/claude/pose_0.png",
-			"idle": true,
-			"pose_fps": 2.8,
-			"poses": [
-				"res://themes/ai_startup/sprites/characters/claude/pose_0.png",
-				"res://themes/ai_startup/sprites/characters/claude/pose_1.png",
-				"res://themes/ai_startup/sprites/characters/claude/pose_2.png",
-				"res://themes/ai_startup/sprites/characters/claude/pose_3.png"
-			],
-			"room": "dev",
-			"scale": 2.5,
-			"x": 0.749537828233507,
-			"y": 0.727546882629394,
-			"z": 5.0
-		},
-		"coffee_item": {
-			"icon": "res://themes/ai_startup/sprites/coffee.png",
-			"room": "dev",
-			"scale": 0.8,
-			"x": 0.267179595099555,
-			"y": 0.559712886810303,
-			"z": 2.0
-		},
-		"cto_char": {
-			"icon": "res://themes/ai_startup/sprites/cto.png",
-			"idle": true,
-			"pose_fps": 1.5,
-			"poses": [
-				"res://themes/ai_startup/sprites/characters/cto/pose_0.png",
-				"res://themes/ai_startup/sprites/characters/cto/pose_1.png",
-				"res://themes/ai_startup/sprites/characters/cto/pose_2.png",
-				"res://themes/ai_startup/sprites/characters/cto/pose_3.png"
-			],
-			"room": "management",
-			"scale": 2.35,
-			"x": 0.291794840494792,
-			"y": 0.455388498306274,
-			"z": 3.0
-		},
-		"devops_char": {
-			"icon": "res://themes/ai_startup/sprites/devops.png",
-			"idle": true,
-			"pose_fps": 2.8,
-			"poses": [
-				"res://themes/ai_startup/sprites/characters/devops/pose_0.png",
-				"res://themes/ai_startup/sprites/characters/devops/pose_1.png",
-				"res://themes/ai_startup/sprites/characters/devops/pose_2.png",
-				"res://themes/ai_startup/sprites/characters/devops/pose_3.png"
-			],
-			"room": "infra",
-			"scale": 2.2,
-			"x": 0.68424563937717,
-			"y": 0.426923084259033,
-			"z": 4.0
-		},
-		"ide_item": {
-			"icon": "res://themes/ai_startup/sprites/ide.png",
-			"room": "dev",
-			"scale": 0.45,
-			"x": 0.841153801812066,
-			"y": 0.647297286987305,
-			"z": 2.0
-		},
-		"junior_char": {
-			"icon": "res://themes/ai_startup/sprites/junior.png",
-			"idle": true,
-			"pose_fps": 2.5,
-			"poses": [
-				"res://themes/ai_startup/sprites/characters/junior/pose_0.png",
-				"res://themes/ai_startup/sprites/characters/junior/pose_1.png",
-				"res://themes/ai_startup/sprites/characters/junior/pose_2.png",
-				"res://themes/ai_startup/sprites/characters/junior/pose_3.png"
-			],
-			"room": "dev",
-			"scale": 2.5,
-			"x": 0.472036700778537,
-			"y": 0.518295240402222,
-			"z": 5.0
-		},
-		"keyboard_item": {
-			"icon": "res://themes/ai_startup/sprites/keyboard.png",
-			"room": "dev",
-			"scale": 0.45,
-			"x": 0.5,
-			"y": 0.58,
-			"z": 2.0
-		},
-		"middle_char": {
-			"icon": "res://themes/ai_startup/sprites/middle.png",
-			"idle": true,
-			"pose_fps": 3.0,
-			"poses": [
-				"res://themes/ai_startup/sprites/characters/middle/pose_0.png",
-				"res://themes/ai_startup/sprites/characters/middle/pose_1.png",
-				"res://themes/ai_startup/sprites/characters/middle/pose_2.png",
-				"res://themes/ai_startup/sprites/characters/middle/pose_3.png"
-			],
-			"room": "dev",
-			"scale": 2.25,
-			"x": 0.851410251193576,
-			"y": 0.440253400802612,
-			"z": 5.0
-		},
-		"pm_char": {
-			"icon": "res://themes/ai_startup/sprites/pm.png",
-			"idle": true,
-			"pose_fps": 2.0,
-			"poses": [
-				"res://themes/ai_startup/sprites/characters/pm/pose_0.png",
-				"res://themes/ai_startup/sprites/characters/pm/pose_1.png",
-				"res://themes/ai_startup/sprites/characters/pm/pose_2.png",
-				"res://themes/ai_startup/sprites/characters/pm/pose_3.png"
-			],
-			"room": "management",
-			"scale": 2.35,
-			"x": 0.689871724446615,
-			"y": 0.458361482620239,
-			"z": 4.0
-		},
-		"qa_char": {
-			"icon": "res://themes/ai_startup/sprites/qa.png",
-			"idle": true,
-			"pose_fps": 2.2,
-			"poses": [
-				"res://themes/ai_startup/sprites/characters/qa/pose_0.png",
-				"res://themes/ai_startup/sprites/characters/qa/pose_1.png",
-				"res://themes/ai_startup/sprites/characters/qa/pose_2.png",
-				"res://themes/ai_startup/sprites/characters/qa/pose_3.png"
-			],
-			"room": "infra",
-			"scale": 2.3,
-			"x": 0.49179450141059,
-			"y": 0.493766975402832,
-			"z": 4.0
-		},
-		"senior_char": {
-			"icon": "res://themes/ai_startup/sprites/senior.png",
-			"idle": true,
-			"pose_fps": 2.0,
-			"poses": [
-				"res://themes/ai_startup/sprites/characters/senior/pose_0.png",
-				"res://themes/ai_startup/sprites/characters/senior/pose_1.png",
-				"res://themes/ai_startup/sprites/characters/senior/pose_2.png",
-				"res://themes/ai_startup/sprites/characters/senior/pose_3.png"
-			],
-			"room": "dev",
-			"scale": 1.6,
-			"x": 0.232307709587945,
-			"y": 0.431621646881103,
-			"z": 4.0
-		},
-		"teamlead_char": {
-			"icon": "res://themes/ai_startup/sprites/teamlead.png",
-			"idle": true,
-			"pose_fps": 1.8,
-			"poses": [
-				"res://themes/ai_startup/sprites/characters/teamlead/pose_0.png",
-				"res://themes/ai_startup/sprites/characters/teamlead/pose_1.png",
-				"res://themes/ai_startup/sprites/characters/teamlead/pose_2.png",
-				"res://themes/ai_startup/sprites/characters/teamlead/pose_3.png"
-			],
-			"room": "management",
-			"scale": 2.5,
-			"x": 0.228846062554253,
-			"y": 0.695945930480957,
-			"z": 3.0
-		}
-	},
-	"projects": [
-		{
-			"client": "Кофейня «Бодрое утро»",
-			"description": "Много правок от заказчика",
-			"difficulty": 1.0,
-			"id": "proj_landing",
-			"name": "Лендинг для кофейни",
-			"required_code": 5000.0,
-			"reward": 25000.0
-		},
-		{
-			"client": "StartupX",
-			"description": "С дедлайном и багами",
-			"difficulty": 3.0,
-			"id": "proj_mobile",
-			"name": "Приложение доставки",
-			"required_code": 500000.0,
-			"reward": 5000000.0
-		},
-		{
-			"bonus_stocks": 10.0,
-			"client": "BigCorp",
-			"description": "Проект мечты",
-			"difficulty": 5.0,
-			"id": "proj_ai",
-			"name": "ИИ-платформа",
-			"required_code": 100000000.0,
-			"reward": 2000000000.0
-		}
-	],
-	"resource_icon": "res://themes/ai_startup/sprites/code_icon.png",
-	"resource_name": "Код",
-	"rooms": [
-		{
-			"background": "res://themes/ai_startup/backgrounds/bg_garage.png",
-			"decor_items": [
-				{
-					"animation": "sway",
-					"cost": 500.0,
-					"description": "Выживает даже без полива",
-					"icon": "res://themes/ai_startup/sprites/plant.png",
-					"id": "plant",
-					"name": "Кактус",
-					"position": {
-						"x": 0.673077053493924,
-						"y": 0.565135097503662
-					},
-					"scale": 1.0,
-					"sprite": "res://themes/ai_startup/sprites/plant.png",
-					"z": 1.0
-				},
-				{
-					"animation": "static",
-					"cost": 5000.0,
-					"description": "Никто не помнит, что тут написано",
-					"icon": "res://themes/ai_startup/sprites/whiteboard.png",
-					"id": "whiteboard",
-					"name": "Доска с архитектурой",
-					"position": {
-						"x": 0.476922946506076,
-						"y": 0.362432384490967
-					},
-					"scale": 1.0,
-					"sprite": "res://themes/ai_startup/sprites/whiteboard.png",
-					"z": 2.0
-				},
-				{
-					"animation": "sway",
-					"cost": 2500.0,
-					"description": "Правый угол у пола",
-					"icon": "res://themes/ai_startup/sprites/plant.png",
-					"id": "plant_big",
-					"name": "Большой кактус",
-					"position": {
-						"x": 0.0607207404242622,
-						"y": 0.774199771881104
-					},
-					"scale": 1.0,
-					"sprite": "res://themes/ai_startup/sprites/plant.png",
-					"z": 3.0
-				}
-			],
-			"id": "dev",
-			"name": "Разработка",
-			"slots": [],
-			"unlock_condition": {
-				"type": "always"
-			}
-		},
-		{
-			"background": "res://themes/ai_startup/backgrounds/bg_coworking.png",
-			"decor_items": [
-				{
-					"animation": "blink",
-					"cost": 500000.0,
-					"description": "Гудит, как кот",
-					"icon": "res://themes/ai_startup/sprites/server.png",
-					"id": "server_rack",
-					"name": "Серверная стойка",
-					"position": {
-						"x": 0.947721523708767,
-						"y": 0.639854526519775
-					},
-					"scale": 1.0,
-					"sprite": "res://themes/ai_startup/sprites/server.png",
-					"z": 1.0
-				},
-				{
-					"animation": "sway",
-					"cost": 500.0,
-					"description": "Выживает даже без полива",
-					"icon": "res://themes/ai_startup/sprites/plant.png",
-					"id": "plant",
-					"name": "Кактус",
-					"position": {
-						"x": 0.0980770534939236,
-						"y": 0.741351318359375
-					},
-					"scale": 1.0,
-					"sprite": "res://themes/ai_startup/sprites/plant.png",
-					"z": 2.0
-				},
-				{
-					"animation": "static",
-					"cost": 5000.0,
-					"description": "Никто не помнит, что тут написано",
-					"icon": "res://themes/ai_startup/sprites/whiteboard.png",
-					"id": "whiteboard",
-					"name": "Доска с архитектурой",
-					"position": {
-						"x": 0.2,
-						"y": 0.347567558288574
-					},
-					"scale": 1.0,
-					"sprite": "res://themes/ai_startup/sprites/whiteboard.png",
-					"z": 3.0
-				}
-			],
-			"id": "infra",
-			"name": "Инфра и QA",
-			"slots": [],
-			"unlock_condition": {
-				"type": "upgrade_owned",
-				"upgrade_id": "devops"
-			}
-		},
-		{
-			"background": "res://themes/ai_startup/backgrounds/bg_office.png",
-			"decor_items": [
-				{
-					"animation": "static",
-					"cost": 100000000.0,
-					"description": "Время — деньги",
-					"icon": "res://themes/ai_startup/sprites/rolex.png",
-					"id": "rolex",
-					"name": "Rolex на стене",
-					"position": {
-						"x": 0.515498352050781,
-						"y": 0.263866949081421
-					},
-					"scale": 1.0,
-					"sprite": "res://themes/ai_startup/sprites/rolex.png",
-					"z": 1.0
-				},
-				{
-					"animation": "static",
-					"cost": 500000000.0,
-					"description": "Паркуется только на месте для инвалидов",
-					"icon": "res://themes/ai_startup/sprites/tesla.png",
-					"id": "tesla",
-					"name": "Tesla в окне",
-					"position": {
-						"x": 0.138461642795139,
-						"y": 0.405405378341675
-					},
-					"scale": 1.0,
-					"sprite": "res://themes/ai_startup/sprites/tesla.png",
-					"z": 2.0
-				},
-				{
-					"animation": "sway",
-					"cost": 2500.0,
-					"description": "Правый угол у пола",
-					"icon": "res://themes/ai_startup/sprites/plant.png",
-					"id": "plant_big",
-					"name": "Большой кактус",
-					"position": {
-						"x": 0.88076900906033,
-						"y": 0.717837858200073
-					},
-					"scale": 1.0,
-					"sprite": "res://themes/ai_startup/sprites/plant.png",
-					"z": 3.0
-				},
-				{
-					"animation": "static",
-					"cost": 5000.0,
-					"description": "Никто не помнит, что тут написано",
-					"icon": "res://themes/ai_startup/sprites/whiteboard.png",
-					"id": "whiteboard",
-					"name": "Доска с архитектурой",
-					"position": {
-						"x": 0.734615410698785,
-						"y": 0.256486511230469
-					},
-					"scale": 1.0,
-					"sprite": "res://themes/ai_startup/sprites/whiteboard.png",
-					"z": 4.0
-				}
-			],
-			"id": "management",
-			"name": "Менеджмент",
-			"slots": [],
-			"unlock_condition": {
-				"type": "upgrade_owned",
-				"upgrade_id": "product_manager"
-			}
-		}
-	],
-	"style": {
-		"accent1": "#3D5AFE",
-		"accent2": "#00E676",
-		"accent3": "#FFD600",
-		"accent4": "#FF3D71",
-		"bg_dark": "#1A1B2E",
-		"bg_light": "#F5F0E8",
-		"outline": "#000000",
-		"text_dark": "#1A1B2E",
-		"text_light": "#F5F0E8"
-	},
-	"theme_name": "AI Startup Simulator",
-	"ui_texts": {
-		"buy_button": "Купить",
-		"category_ai": "ИИ",
-		"category_infra": "Инфра",
-		"category_management": "Менеджмент",
-		"category_team": "Команда",
-		"category_tools": "Инструменты",
-		"click_stat": "+{value} за клик",
-		"offline_popup_text": "Ваша команда написала {amount} строк кода!",
-		"offline_popup_title": "Пока вас не было...",
-		"passive_stat": "+{value}/сек",
-		"resource_label": "{amount} {name}",
-		"shop_title": "Улучшения"
-	},
-	"upgrades": [
-		{
-			"base_cost": 10.0,
-			"category": "tools",
-			"cost_multiplier": 1.15,
-			"description": "Свайпы по клавишам звучат как музыка",
-			"icon": "res://themes/ai_startup/sprites/keyboard.png",
-			"id": "keyboard",
-			"max_level": 100.0,
-			"name": "Мех. клавиатура",
-			"office_item": "keyboard_item",
-			"type": "active",
-			"value_per_level": 1.0
-		},
-		{
-			"base_cost": 250.0,
-			"category": "tools",
-			"cost_multiplier": 1.18,
-			"description": "+2 к коду за клик",
-			"icon": "res://themes/ai_startup/sprites/coffee.png",
-			"id": "coffee_machine",
-			"max_level": 50.0,
-			"name": "Кофемашина",
-			"office_item": "coffee_item",
-			"type": "active",
-			"value_per_level": 2.0
-		},
-		{
-			"base_cost": 50.0,
-			"category": "team",
-			"cost_multiplier": 1.2,
-			"description": "Гуглит всё на StackOverflow",
-			"icon": "res://themes/ai_startup/sprites/junior.png",
-			"id": "junior",
-			"max_level": 50.0,
-			"name": "Джун-разработчик",
-			"office_item": "junior_char",
-			"type": "passive",
-			"value_per_level": 0.5,
-			"visual_tier": 1.0
-		},
-		{
-			"base_cost": 600.0,
-			"category": "team",
-			"cost_multiplier": 1.22,
-			"description": "Пишет код, который не стыдно показать",
-			"icon": "res://themes/ai_startup/sprites/middle.png",
-			"id": "middle",
-			"max_level": 40.0,
-			"name": "Мидл-разработчик",
-			"office_item": "middle_char",
-			"type": "passive",
-			"value_per_level": 3.0,
-			"visual_tier": 2.0
-		},
-		{
-			"base_cost": 8000.0,
-			"category": "team",
-			"cost_multiplier": 1.25,
-			"description": "Отказался от встреч, пишет код в наушниках",
-			"icon": "res://themes/ai_startup/sprites/senior.png",
-			"id": "senior",
-			"max_level": 30.0,
-			"name": "Сеньор-разработчик",
-			"office_item": "senior_char",
-			"type": "passive",
-			"value_per_level": 15.0,
-			"visual_tier": 3.0
-		},
-		{
-			"base_cost": 50000.0,
-			"category": "infra",
-			"cost_multiplier": 1.28,
-			"description": "Деплоит в пятницу. Бесстрашный.",
-			"icon": "res://themes/ai_startup/sprites/devops.png",
-			"id": "devops",
-			"max_level": 25.0,
-			"name": "DevOps-инженер",
-			"office_item": "devops_char",
-			"type": "passive",
-			"value_per_level": 80.0,
-			"visual_tier": 4.0
-		},
-		{
-			"base_cost": 300000.0,
-			"category": "infra",
-			"cost_multiplier": 1.3,
-			"description": "Находит баги раньше, чем вы их напишете",
-			"icon": "res://themes/ai_startup/sprites/qa.png",
-			"id": "qa",
-			"max_level": 20.0,
-			"name": "QA-инженер",
-			"office_item": "qa_char",
-			"type": "passive",
-			"value_per_level": 400.0,
-			"visual_tier": 5.0
-		},
-		{
-			"base_cost": 2000000.0,
-			"category": "management",
-			"cost_multiplier": 1.32,
-			"description": "Двигает фичи по Jira-доске",
-			"icon": "res://themes/ai_startup/sprites/pm.png",
-			"id": "product_manager",
-			"max_level": 15.0,
-			"name": "Продакт-менеджер",
-			"office_item": "pm_char",
-			"type": "passive",
-			"value_per_level": 2000.0,
-			"visual_tier": 6.0
-		},
-		{
-			"base_cost": 15000000.0,
-			"category": "management",
-			"cost_multiplier": 1.35,
-			"description": "Проводит стендапы и разблокирует команду",
-			"icon": "res://themes/ai_startup/sprites/teamlead.png",
-			"id": "teamlead",
-			"max_level": 10.0,
-			"name": "Тимлид",
-			"office_item": "teamlead_char",
-			"type": "passive",
-			"value_per_level": 10000.0,
-			"visual_tier": 7.0
-		},
-		{
-			"base_cost": 100000000.0,
-			"category": "management",
-			"cost_multiplier": 1.4,
-			"description": "Принимает архитектурные решения в душе",
-			"icon": "res://themes/ai_startup/sprites/cto.png",
-			"id": "cto",
-			"max_level": 7.0,
-			"name": "CTO",
-			"office_item": "cto_char",
-			"type": "passive",
-			"value_per_level": 50000.0,
-			"visual_tier": 8.0
-		},
-		{
-			"base_cost": 1000000000.0,
-			"category": "ai",
-			"cost_multiplier": 1.5,
-			"description": "Пишет код за вас. Пока что.",
-			"icon": "res://themes/ai_startup/sprites/ai.png",
-			"id": "ai_assistant",
-			"max_level": 5.0,
-			"name": "ИИ-ассистент",
-			"office_item": "ai_robot",
-			"type": "passive",
-			"value_per_level": 250000.0,
-			"visual_tier": 9.0
-		},
-		{
-			"base_cost": 1200.0,
-			"category": "tools",
-			"cost_multiplier": 1.2,
-			"description": "+5 к коду за клик",
-			"icon": "res://themes/ai_startup/sprites/ide.png",
-			"id": "ide",
-			"max_level": 50.0,
-			"name": "Автодополнение IDE",
-			"office_item": "ide_item",
-			"type": "active",
-			"value_per_level": 5.0
-		},
-		{
-			"base_cost": 10000.0,
-			"category": "team",
-			"cost_multiplier": 1.0,
-			"description": "Прямоугольный друг — раз в 5 мин кликает ×10",
-			"icon": "res://themes/ai_startup/sprites/characters/claude/pose_0.png",
-			"id": "claude_mascot",
-			"max_level": 1.0,
-			"name": "Клод (ИИ-маскот)",
-			"office_item": "claude_char",
-			"type": "special",
-			"value_per_level": 5.0,
-			"visual_tier": 2.0
-		}
-	],
-	"xp_icon": "res://themes/ai_startup/sprites/ui/xp_icon.png"
+  "achievements": [
+    {
+      "id": "ach_1m",
+      "name": "Первый миллион",
+      "reward_text": "🥉 Первый миллион",
+      "scale": 0.9,
+      "sprite": "res://themes/ai_startup/sprites/achievements/bronze_cert.png",
+      "threshold": 1000000.0,
+      "wall_position": {
+        "x": 0.505000008477105,
+        "y": 0.328648638725281
+      }
+    },
+    {
+      "id": "ach_100m",
+      "name": "Сотня миллионов",
+      "reward_text": "🥈 Сотня миллионов",
+      "scale": 0.9,
+      "sprite": "res://themes/ai_startup/sprites/achievements/silver_cert.png",
+      "threshold": 100000000.0,
+      "wall_position": {
+        "x": 0.50461540222168,
+        "y": 0.379189133644104
+      }
+    },
+    {
+      "id": "ach_1b",
+      "name": "Миллиардер",
+      "reward_text": "🥇 Миллиардер",
+      "scale": 0.9,
+      "sprite": "res://themes/ai_startup/sprites/achievements/gold_cert.png",
+      "threshold": 1000000000.0,
+      "wall_position": {
+        "x": 0.504230795966254,
+        "y": 0.436756753921509
+      }
+    },
+    {
+      "id": "ach_100b",
+      "name": "Дека-миллиардер",
+      "reward_text": "💎 Дека-миллиардер",
+      "sprite": "res://themes/ai_startup/sprites/achievements/diamond_cert.png",
+      "threshold": 100000000000.0,
+      "wall_position": {
+        "x": 0.6,
+        "y": 0.27
+      }
+    },
+    {
+      "id": "ach_1t",
+      "name": "Триллионер",
+      "reward_text": "👑 Триллионер",
+      "sprite": "res://themes/ai_startup/sprites/achievements/royal_cert.png",
+      "threshold": 1000000000000.0,
+      "wall_position": {
+        "x": 0.74,
+        "y": 0.28
+      }
+    }
+  ],
+  "backgrounds": {
+    "coworking": "res://themes/ai_startup/backgrounds/bg_coworking.png",
+    "garage": "res://themes/ai_startup/backgrounds/bg_garage.png",
+    "office": "res://themes/ai_startup/backgrounds/bg_office.png",
+    "skyscraper": "res://themes/ai_startup/backgrounds/bg_skyscraper.png"
+  },
+  "click_button": {
+    "base_value": 1.0,
+    "icon": "res://themes/ai_startup/sprites/laptop.png",
+    "sound": "",
+    "text": "Написать код"
+  },
+  "decor_items": [
+    {
+      "id": "coffee_machine_decor",
+      "name": "Кофемашина",
+      "description": "Большая, с паром, основа стартапа",
+      "cost": 1000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/coffee_machine_decor.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/coffee_machine_decor.png",
+      "room": "dev",
+      "position": {
+        "x": 0.18,
+        "y": 0.62
+      },
+      "scale": 1.2,
+      "z": 2.0,
+      "animation": "static"
+    },
+    {
+      "id": "monstera",
+      "name": "Монстера в горшке",
+      "description": "Большое растение, не кактус",
+      "cost": 5000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/monstera.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/monstera.png",
+      "room": "dev",
+      "position": {
+        "x": 0.12,
+        "y": 0.72
+      },
+      "scale": 1.3,
+      "z": 1.0,
+      "animation": "sway"
+    },
+    {
+      "id": "code_board",
+      "name": "Доска с кодом",
+      "description": "Whiteboard с формулами и алгоритмами",
+      "cost": 10000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/code_board.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/code_board.png",
+      "room": "dev",
+      "position": {
+        "x": 0.55,
+        "y": 0.28
+      },
+      "scale": 1.1,
+      "z": 1.0,
+      "animation": "static"
+    },
+    {
+      "id": "cartman_figure",
+      "name": "Фигурка Картмана",
+      "description": "Paper cutout, красная куртка и синяя шапка",
+      "cost": 50000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/cartman_figure.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/cartman_figure.png",
+      "room": "dev",
+      "position": {
+        "x": 0.72,
+        "y": 0.68
+      },
+      "scale": 0.9,
+      "z": 3.0,
+      "animation": "static"
+    },
+    {
+      "id": "so_mug",
+      "name": "Кружка Stack Overflow",
+      "description": "С пиксельным инопланетянином",
+      "cost": 100000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/so_mug.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/so_mug.png",
+      "room": "dev",
+      "position": {
+        "x": 0.42,
+        "y": 0.58
+      },
+      "scale": 0.7,
+      "z": 4.0,
+      "animation": "static"
+    },
+    {
+      "id": "pillow_404",
+      "name": "Подушка 404 Sleep Not Found",
+      "description": "На стуле или диване",
+      "cost": 500000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/pillow_404.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/pillow_404.png",
+      "room": "dev",
+      "position": {
+        "x": 0.8,
+        "y": 0.75
+      },
+      "scale": 1.0,
+      "z": 2.0,
+      "animation": "static"
+    },
+    {
+      "id": "poster_127",
+      "name": "Постер 127.0.0.1",
+      "description": "There's no place like 127.0.0.1",
+      "cost": 1000000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/poster_127.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/poster_127.png",
+      "room": "dev",
+      "position": {
+        "x": 0.25,
+        "y": 0.22
+      },
+      "scale": 1.0,
+      "z": 0.0,
+      "animation": "static"
+    },
+    {
+      "id": "desk_lamp",
+      "name": "Настольная лампа",
+      "description": "Тёплый свет, уют",
+      "cost": 5000000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/desk_lamp.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/desk_lamp.png",
+      "room": "dev",
+      "position": {
+        "x": 0.35,
+        "y": 0.55
+      },
+      "scale": 0.85,
+      "z": 3.0,
+      "animation": "static"
+    },
+    {
+      "id": "beanbag",
+      "name": "Кресло-мешок",
+      "description": "Для отдыха между спринтами",
+      "cost": 10000000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/beanbag.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/beanbag.png",
+      "room": "dev",
+      "position": {
+        "x": 0.88,
+        "y": 0.8
+      },
+      "scale": 1.4,
+      "z": 1.0,
+      "animation": "static"
+    },
+    {
+      "id": "comics_stack",
+      "name": "Коллекция комиксов",
+      "description": "Стопка на полке",
+      "cost": 20000000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/comics_stack.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/comics_stack.png",
+      "room": "dev",
+      "position": {
+        "x": 0.08,
+        "y": 0.55
+      },
+      "scale": 0.9,
+      "z": 2.0,
+      "animation": "static"
+    },
+    {
+      "id": "server_rack",
+      "name": "Серверная стойка",
+      "description": "С мигающими огоньками",
+      "cost": 50000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/server_rack.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/server_rack.png",
+      "room": "infra",
+      "position": {
+        "x": 0.88,
+        "y": 0.55
+      },
+      "scale": 1.3,
+      "z": 2.0,
+      "animation": "static"
+    },
+    {
+      "id": "fire_extinguisher",
+      "name": "Огнетушитель",
+      "description": "Обязателен в серверной!",
+      "cost": 100000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/fire_extinguisher.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/fire_extinguisher.png",
+      "room": "infra",
+      "position": {
+        "x": 0.1,
+        "y": 0.6
+      },
+      "scale": 0.9,
+      "z": 2.0,
+      "animation": "static"
+    },
+    {
+      "id": "energy_fridge",
+      "name": "Холодильник энергетиков",
+      "description": "Мини-холодильник, забитый банками",
+      "cost": 250000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/energy_fridge.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/energy_fridge.png",
+      "room": "infra",
+      "position": {
+        "x": 0.2,
+        "y": 0.7
+      },
+      "scale": 1.2,
+      "z": 1.0,
+      "animation": "static"
+    },
+    {
+      "id": "poster_works",
+      "name": "Плакат It works on my machine",
+      "description": "Классика DevOps",
+      "cost": 500000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/poster_works.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/poster_works.png",
+      "room": "infra",
+      "position": {
+        "x": 0.4,
+        "y": 0.25
+      },
+      "scale": 1.0,
+      "z": 0.0,
+      "animation": "static"
+    },
+    {
+      "id": "patch_panel",
+      "name": "Патч-панель с кабелями",
+      "description": "Сетевое оборудование",
+      "cost": 1000000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/patch_panel.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/patch_panel.png",
+      "room": "infra",
+      "position": {
+        "x": 0.7,
+        "y": 0.35
+      },
+      "scale": 1.0,
+      "z": 1.0,
+      "animation": "static"
+    },
+    {
+      "id": "bug_board",
+      "name": "Доска с баг-репортами",
+      "description": "Красные стикеры BUG",
+      "cost": 5000000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/bug_board.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/bug_board.png",
+      "room": "infra",
+      "position": {
+        "x": 0.55,
+        "y": 0.3
+      },
+      "scale": 1.1,
+      "z": 1.0,
+      "animation": "static"
+    },
+    {
+      "id": "test_bench",
+      "name": "Тестовый стенд",
+      "description": "С проводами и устройствами",
+      "cost": 10000000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/test_bench.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/test_bench.png",
+      "room": "infra",
+      "position": {
+        "x": 0.45,
+        "y": 0.65
+      },
+      "scale": 1.2,
+      "z": 2.0,
+      "animation": "static"
+    },
+    {
+      "id": "do_not_touch",
+      "name": "Коробка DO NOT TOUCH",
+      "description": "Никто не знает что внутри",
+      "cost": 25000000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/do_not_touch.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/do_not_touch.png",
+      "room": "infra",
+      "position": {
+        "x": 0.3,
+        "y": 0.78
+      },
+      "scale": 0.9,
+      "z": 3.0,
+      "animation": "static"
+    },
+    {
+      "id": "network_switch",
+      "name": "Сетевой коммутатор",
+      "description": "С кучей портов",
+      "cost": 50000000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/network_switch.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/network_switch.png",
+      "room": "infra",
+      "position": {
+        "x": 0.75,
+        "y": 0.72
+      },
+      "scale": 1.0,
+      "z": 2.0,
+      "animation": "static"
+    },
+    {
+      "id": "poster_friday",
+      "name": "Постер Friday Deploy",
+      "description": "С черепом и костями",
+      "cost": 100000000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/poster_friday.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/poster_friday.png",
+      "room": "infra",
+      "position": {
+        "x": 0.15,
+        "y": 0.25
+      },
+      "scale": 1.0,
+      "z": 0.0,
+      "animation": "static"
+    },
+    {
+      "id": "jira_board",
+      "name": "Jira-доска",
+      "description": "Со стикерами задач",
+      "cost": 100000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/jira_board.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/jira_board.png",
+      "room": "management",
+      "position": {
+        "x": 0.5,
+        "y": 0.28
+      },
+      "scale": 1.2,
+      "z": 1.0,
+      "animation": "static"
+    },
+    {
+      "id": "premium_coffee",
+      "name": "Кофемашина премиум",
+      "description": "Не обычная, а дорогая",
+      "cost": 1000000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/premium_coffee.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/premium_coffee.png",
+      "room": "management",
+      "position": {
+        "x": 0.18,
+        "y": 0.58
+      },
+      "scale": 1.2,
+      "z": 2.0,
+      "animation": "static"
+    },
+    {
+      "id": "success_painting",
+      "name": "Картина Успешный успех",
+      "description": "Абстрактная, дорогая на вид",
+      "cost": 5000000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/success_painting.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/success_painting.png",
+      "room": "management",
+      "position": {
+        "x": 0.25,
+        "y": 0.22
+      },
+      "scale": 1.1,
+      "z": 0.0,
+      "animation": "static"
+    },
+    {
+      "id": "startup_trophy",
+      "name": "Трофей Лучший стартап",
+      "description": "Золотой кубок",
+      "cost": 10000000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/startup_trophy.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/startup_trophy.png",
+      "room": "management",
+      "position": {
+        "x": 0.65,
+        "y": 0.55
+      },
+      "scale": 0.9,
+      "z": 3.0,
+      "animation": "static"
+    },
+    {
+      "id": "book_7habits",
+      "name": "Книга 7 навыков",
+      "description": "Пародия на бизнес-литературу",
+      "cost": 25000000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/book_7habits.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/book_7habits.png",
+      "room": "management",
+      "position": {
+        "x": 0.35,
+        "y": 0.6
+      },
+      "scale": 0.7,
+      "z": 3.0,
+      "animation": "static"
+    },
+    {
+      "id": "monopoly",
+      "name": "Настольная игра Монополия",
+      "description": "Символ капитализма",
+      "cost": 50000000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/monopoly.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/monopoly.png",
+      "room": "management",
+      "position": {
+        "x": 0.45,
+        "y": 0.7
+      },
+      "scale": 1.0,
+      "z": 2.0,
+      "animation": "static"
+    },
+    {
+      "id": "rolex",
+      "name": "Часы Rolex",
+      "description": "На стене",
+      "cost": 100000000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/rolex.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/rolex.png",
+      "room": "management",
+      "position": {
+        "x": 0.85,
+        "y": 0.28
+      },
+      "scale": 1.0,
+      "z": 1.0,
+      "animation": "static"
+    },
+    {
+      "id": "gold_pen",
+      "name": "Дорогая ручка в подставке",
+      "description": "Для подписания контрактов",
+      "cost": 250000000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/gold_pen.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/gold_pen.png",
+      "room": "management",
+      "position": {
+        "x": 0.4,
+        "y": 0.55
+      },
+      "scale": 0.6,
+      "z": 4.0,
+      "animation": "static"
+    },
+    {
+      "id": "palm",
+      "name": "Пальма в горшке",
+      "description": "Большое статусное растение",
+      "cost": 500000000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/palm.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/palm.png",
+      "room": "management",
+      "position": {
+        "x": 0.12,
+        "y": 0.72
+      },
+      "scale": 1.5,
+      "z": 1.0,
+      "animation": "sway"
+    },
+    {
+      "id": "ceo_diploma",
+      "name": "Диплом CEO года",
+      "description": "В рамке на стене",
+      "cost": 1000000000.0,
+      "icon": "res://themes/ai_startup/sprites/decor/ceo_diploma.png",
+      "sprite": "res://themes/ai_startup/sprites/decor/ceo_diploma.png",
+      "room": "management",
+      "position": {
+        "x": 0.72,
+        "y": 0.22
+      },
+      "scale": 1.0,
+      "z": 0.0,
+      "animation": "static"
+    }
+  ],
+  "ideas": [
+    {
+      "cost": 50000.0,
+      "description": "×2 к клику на 5 мин",
+      "effect": {
+        "duration_seconds": 300.0,
+        "multiplier": 2.0,
+        "stat": "click_value",
+        "type": "temp"
+      },
+      "id": "idea_refactor",
+      "name": "Рефакторинг",
+      "risk": "none"
+    },
+    {
+      "cost": 100000.0,
+      "description": "70% ×3 / 30% ×0.5 автодоход 10 мин",
+      "effect": {
+        "outcomes": [
+          {
+            "chance": 0.7,
+            "duration_seconds": 600.0,
+            "multiplier": 3.0,
+            "stat": "auto_income"
+          },
+          {
+            "chance": 0.3,
+            "duration_seconds": 600.0,
+            "multiplier": 0.5,
+            "stat": "auto_income"
+          }
+        ],
+        "type": "random"
+      },
+      "id": "idea_hype",
+      "name": "Хайп-тренинг",
+      "risk": "medium"
+    },
+    {
+      "cost": 1000000.0,
+      "description": "40% ×10 / 60% ×0.3 автодоход 30 мин",
+      "effect": {
+        "outcomes": [
+          {
+            "chance": 0.4,
+            "duration_seconds": 1800.0,
+            "multiplier": 10.0,
+            "stat": "auto_income"
+          },
+          {
+            "chance": 0.6,
+            "duration_seconds": 1800.0,
+            "multiplier": 0.3,
+            "stat": "auto_income"
+          }
+        ],
+        "type": "random"
+      },
+      "id": "idea_pivot",
+      "name": "Пивот стартапа",
+      "risk": "high"
+    }
+  ],
+  "market_stocks": [
+    {
+      "base_price": 500000.0,
+      "color": "#76B900",
+      "name": "N-Vidia Systems",
+      "ticker": "NVDA",
+      "trend": 0.01,
+      "volatility": 0.15
+    },
+    {
+      "base_price": 200000.0,
+      "color": "#D4A373",
+      "name": "Anthropic AI",
+      "ticker": "ANTH",
+      "trend": 0.02,
+      "volatility": 0.1
+    },
+    {
+      "base_price": 150000.0,
+      "color": "#10A37F",
+      "name": "OpenAI Labs",
+      "ticker": "OPEN",
+      "trend": 0.02,
+      "volatility": 0.15
+    },
+    {
+      "base_price": 800000.0,
+      "color": "#4285F4",
+      "name": "Googol Inc.",
+      "ticker": "GOOG",
+      "trend": 0.005,
+      "volatility": 0.05
+    },
+    {
+      "base_price": 1000000.0,
+      "color": "#A2AAAD",
+      "name": "Apple Core",
+      "ticker": "APPL",
+      "trend": 0.005,
+      "volatility": 0.05
+    },
+    {
+      "base_price": 300000.0,
+      "color": "#CC0000",
+      "name": "Tessla Motors",
+      "ticker": "TSLA",
+      "trend": 0.0,
+      "volatility": 0.2
+    },
+    {
+      "base_price": 400000.0,
+      "color": "#0668E1",
+      "name": "MetaVerse Corp",
+      "ticker": "META",
+      "trend": 0.01,
+      "volatility": 0.1
+    },
+    {
+      "base_price": 700000.0,
+      "color": "#00A4EF",
+      "name": "MicroSoftworks",
+      "ticker": "MSFT",
+      "trend": 0.008,
+      "volatility": 0.05
+    },
+    {
+      "base_price": 900000.0,
+      "color": "#FF9900",
+      "name": "Amazonia",
+      "ticker": "AMZN",
+      "trend": 0.01,
+      "volatility": 0.1
+    },
+    {
+      "base_price": 2000000.0,
+      "color": "#2C3E50",
+      "name": "Berkshire Hath",
+      "ticker": "BRK",
+      "trend": 0.003,
+      "volatility": 0.03
+    }
+  ],
+  "office_layout": {
+    "ach_100m": {
+      "scale": 0.9,
+      "x": 0.50461540222168,
+      "y": 0.379189133644104
+    },
+    "ach_1b": {
+      "scale": 0.9,
+      "x": 0.504230795966254,
+      "y": 0.436756753921509
+    },
+    "ach_1m": {
+      "scale": 0.9,
+      "x": 0.505000008477105,
+      "y": 0.328648638725281
+    },
+    "ai_robot": {
+      "icon": "res://themes/ai_startup/sprites/ai.png",
+      "idle": true,
+      "pose_fps": 3.5,
+      "poses": [
+        "res://themes/ai_startup/sprites/characters/ai/pose_0.png",
+        "res://themes/ai_startup/sprites/characters/ai/pose_1.png",
+        "res://themes/ai_startup/sprites/characters/ai/pose_2.png",
+        "res://themes/ai_startup/sprites/characters/ai/pose_3.png"
+      ],
+      "roam": true,
+      "room": "infra",
+      "scale": 2.5,
+      "x": 0.429486931694878,
+      "y": 0.680253458023071,
+      "z": 6.0
+    },
+    "claude_char": {
+      "icon": "res://themes/ai_startup/sprites/characters/claude/pose_0.png",
+      "idle": true,
+      "pose_fps": 2.8,
+      "poses": [
+        "res://themes/ai_startup/sprites/characters/claude/pose_0.png",
+        "res://themes/ai_startup/sprites/characters/claude/pose_1.png",
+        "res://themes/ai_startup/sprites/characters/claude/pose_2.png",
+        "res://themes/ai_startup/sprites/characters/claude/pose_3.png"
+      ],
+      "room": "dev",
+      "scale": 2.5,
+      "x": 0.749537828233507,
+      "y": 0.727546882629394,
+      "z": 5.0
+    },
+    "coffee_item": {
+      "icon": "res://themes/ai_startup/sprites/coffee.png",
+      "room": "dev",
+      "scale": 0.8,
+      "x": 0.267179595099555,
+      "y": 0.559712886810303,
+      "z": 2.0
+    },
+    "cto_char": {
+      "icon": "res://themes/ai_startup/sprites/cto.png",
+      "idle": true,
+      "pose_fps": 1.5,
+      "poses": [
+        "res://themes/ai_startup/sprites/characters/cto/pose_0.png",
+        "res://themes/ai_startup/sprites/characters/cto/pose_1.png",
+        "res://themes/ai_startup/sprites/characters/cto/pose_2.png",
+        "res://themes/ai_startup/sprites/characters/cto/pose_3.png"
+      ],
+      "room": "management",
+      "scale": 2.35,
+      "x": 0.291794840494792,
+      "y": 0.455388498306274,
+      "z": 3.0
+    },
+    "devops_char": {
+      "icon": "res://themes/ai_startup/sprites/devops.png",
+      "idle": true,
+      "pose_fps": 2.8,
+      "poses": [
+        "res://themes/ai_startup/sprites/characters/devops/pose_0.png",
+        "res://themes/ai_startup/sprites/characters/devops/pose_1.png",
+        "res://themes/ai_startup/sprites/characters/devops/pose_2.png",
+        "res://themes/ai_startup/sprites/characters/devops/pose_3.png"
+      ],
+      "room": "infra",
+      "scale": 2.2,
+      "x": 0.68424563937717,
+      "y": 0.426923084259033,
+      "z": 4.0
+    },
+    "ide_item": {
+      "icon": "res://themes/ai_startup/sprites/ide.png",
+      "room": "dev",
+      "scale": 0.45,
+      "x": 0.841153801812066,
+      "y": 0.647297286987305,
+      "z": 2.0
+    },
+    "junior_char": {
+      "icon": "res://themes/ai_startup/sprites/junior.png",
+      "idle": true,
+      "pose_fps": 2.5,
+      "poses": [
+        "res://themes/ai_startup/sprites/characters/junior/pose_0.png",
+        "res://themes/ai_startup/sprites/characters/junior/pose_1.png",
+        "res://themes/ai_startup/sprites/characters/junior/pose_2.png",
+        "res://themes/ai_startup/sprites/characters/junior/pose_3.png"
+      ],
+      "room": "dev",
+      "scale": 2.5,
+      "x": 0.472036700778537,
+      "y": 0.518295240402222,
+      "z": 5.0
+    },
+    "keyboard_item": {
+      "icon": "res://themes/ai_startup/sprites/keyboard.png",
+      "room": "dev",
+      "scale": 0.45,
+      "x": 0.5,
+      "y": 0.58,
+      "z": 2.0
+    },
+    "middle_char": {
+      "icon": "res://themes/ai_startup/sprites/middle.png",
+      "idle": true,
+      "pose_fps": 3.0,
+      "poses": [
+        "res://themes/ai_startup/sprites/characters/middle/pose_0.png",
+        "res://themes/ai_startup/sprites/characters/middle/pose_1.png",
+        "res://themes/ai_startup/sprites/characters/middle/pose_2.png",
+        "res://themes/ai_startup/sprites/characters/middle/pose_3.png"
+      ],
+      "room": "dev",
+      "scale": 2.25,
+      "x": 0.851410251193576,
+      "y": 0.440253400802612,
+      "z": 5.0
+    },
+    "pm_char": {
+      "icon": "res://themes/ai_startup/sprites/pm.png",
+      "idle": true,
+      "pose_fps": 2.0,
+      "poses": [
+        "res://themes/ai_startup/sprites/characters/pm/pose_0.png",
+        "res://themes/ai_startup/sprites/characters/pm/pose_1.png",
+        "res://themes/ai_startup/sprites/characters/pm/pose_2.png",
+        "res://themes/ai_startup/sprites/characters/pm/pose_3.png"
+      ],
+      "room": "management",
+      "scale": 2.35,
+      "x": 0.689871724446615,
+      "y": 0.458361482620239,
+      "z": 4.0
+    },
+    "qa_char": {
+      "icon": "res://themes/ai_startup/sprites/qa.png",
+      "idle": true,
+      "pose_fps": 2.2,
+      "poses": [
+        "res://themes/ai_startup/sprites/characters/qa/pose_0.png",
+        "res://themes/ai_startup/sprites/characters/qa/pose_1.png",
+        "res://themes/ai_startup/sprites/characters/qa/pose_2.png",
+        "res://themes/ai_startup/sprites/characters/qa/pose_3.png"
+      ],
+      "room": "infra",
+      "scale": 2.3,
+      "x": 0.49179450141059,
+      "y": 0.493766975402832,
+      "z": 4.0
+    },
+    "senior_char": {
+      "icon": "res://themes/ai_startup/sprites/senior.png",
+      "idle": true,
+      "pose_fps": 2.0,
+      "poses": [
+        "res://themes/ai_startup/sprites/characters/senior/pose_0.png",
+        "res://themes/ai_startup/sprites/characters/senior/pose_1.png",
+        "res://themes/ai_startup/sprites/characters/senior/pose_2.png",
+        "res://themes/ai_startup/sprites/characters/senior/pose_3.png"
+      ],
+      "room": "dev",
+      "scale": 1.6,
+      "x": 0.232307709587945,
+      "y": 0.431621646881103,
+      "z": 4.0
+    },
+    "teamlead_char": {
+      "icon": "res://themes/ai_startup/sprites/teamlead.png",
+      "idle": true,
+      "pose_fps": 1.8,
+      "poses": [
+        "res://themes/ai_startup/sprites/characters/teamlead/pose_0.png",
+        "res://themes/ai_startup/sprites/characters/teamlead/pose_1.png",
+        "res://themes/ai_startup/sprites/characters/teamlead/pose_2.png",
+        "res://themes/ai_startup/sprites/characters/teamlead/pose_3.png"
+      ],
+      "room": "management",
+      "scale": 2.5,
+      "x": 0.228846062554253,
+      "y": 0.695945930480957,
+      "z": 3.0
+    }
+  },
+  "projects": [
+    {
+      "client": "Кофейня «Бодрое утро»",
+      "description": "Много правок от заказчика",
+      "difficulty": 1.0,
+      "id": "proj_landing",
+      "name": "Лендинг для кофейни",
+      "required_code": 5000.0,
+      "reward": 25000.0
+    },
+    {
+      "client": "StartupX",
+      "description": "С дедлайном и багами",
+      "difficulty": 3.0,
+      "id": "proj_mobile",
+      "name": "Приложение доставки",
+      "required_code": 500000.0,
+      "reward": 5000000.0
+    },
+    {
+      "bonus_stocks": 10.0,
+      "client": "BigCorp",
+      "description": "Проект мечты",
+      "difficulty": 5.0,
+      "id": "proj_ai",
+      "name": "ИИ-платформа",
+      "required_code": 100000000.0,
+      "reward": 2000000000.0
+    }
+  ],
+  "resource_icon": "res://themes/ai_startup/sprites/code_icon.png",
+  "resource_name": "Код",
+  "rooms": [
+    {
+      "background": "res://themes/ai_startup/backgrounds/bg_garage.png",
+      "decor_items": [
+        {
+          "id": "coffee_machine_decor",
+          "name": "Кофемашина",
+          "description": "Большая, с паром, основа стартапа",
+          "cost": 1000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/coffee_machine_decor.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/coffee_machine_decor.png",
+          "room": "dev",
+          "position": {
+            "x": 0.18,
+            "y": 0.62
+          },
+          "scale": 1.2,
+          "z": 2.0,
+          "animation": "static"
+        },
+        {
+          "id": "monstera",
+          "name": "Монстера в горшке",
+          "description": "Большое растение, не кактус",
+          "cost": 5000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/monstera.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/monstera.png",
+          "room": "dev",
+          "position": {
+            "x": 0.12,
+            "y": 0.72
+          },
+          "scale": 1.3,
+          "z": 1.0,
+          "animation": "sway"
+        },
+        {
+          "id": "code_board",
+          "name": "Доска с кодом",
+          "description": "Whiteboard с формулами и алгоритмами",
+          "cost": 10000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/code_board.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/code_board.png",
+          "room": "dev",
+          "position": {
+            "x": 0.55,
+            "y": 0.28
+          },
+          "scale": 1.1,
+          "z": 1.0,
+          "animation": "static"
+        },
+        {
+          "id": "cartman_figure",
+          "name": "Фигурка Картмана",
+          "description": "Paper cutout, красная куртка и синяя шапка",
+          "cost": 50000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/cartman_figure.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/cartman_figure.png",
+          "room": "dev",
+          "position": {
+            "x": 0.72,
+            "y": 0.68
+          },
+          "scale": 0.9,
+          "z": 3.0,
+          "animation": "static"
+        },
+        {
+          "id": "so_mug",
+          "name": "Кружка Stack Overflow",
+          "description": "С пиксельным инопланетянином",
+          "cost": 100000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/so_mug.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/so_mug.png",
+          "room": "dev",
+          "position": {
+            "x": 0.42,
+            "y": 0.58
+          },
+          "scale": 0.7,
+          "z": 4.0,
+          "animation": "static"
+        },
+        {
+          "id": "pillow_404",
+          "name": "Подушка 404 Sleep Not Found",
+          "description": "На стуле или диване",
+          "cost": 500000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/pillow_404.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/pillow_404.png",
+          "room": "dev",
+          "position": {
+            "x": 0.8,
+            "y": 0.75
+          },
+          "scale": 1.0,
+          "z": 2.0,
+          "animation": "static"
+        },
+        {
+          "id": "poster_127",
+          "name": "Постер 127.0.0.1",
+          "description": "There's no place like 127.0.0.1",
+          "cost": 1000000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/poster_127.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/poster_127.png",
+          "room": "dev",
+          "position": {
+            "x": 0.25,
+            "y": 0.22
+          },
+          "scale": 1.0,
+          "z": 0.0,
+          "animation": "static"
+        },
+        {
+          "id": "desk_lamp",
+          "name": "Настольная лампа",
+          "description": "Тёплый свет, уют",
+          "cost": 5000000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/desk_lamp.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/desk_lamp.png",
+          "room": "dev",
+          "position": {
+            "x": 0.35,
+            "y": 0.55
+          },
+          "scale": 0.85,
+          "z": 3.0,
+          "animation": "static"
+        },
+        {
+          "id": "beanbag",
+          "name": "Кресло-мешок",
+          "description": "Для отдыха между спринтами",
+          "cost": 10000000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/beanbag.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/beanbag.png",
+          "room": "dev",
+          "position": {
+            "x": 0.88,
+            "y": 0.8
+          },
+          "scale": 1.4,
+          "z": 1.0,
+          "animation": "static"
+        },
+        {
+          "id": "comics_stack",
+          "name": "Коллекция комиксов",
+          "description": "Стопка на полке",
+          "cost": 20000000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/comics_stack.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/comics_stack.png",
+          "room": "dev",
+          "position": {
+            "x": 0.08,
+            "y": 0.55
+          },
+          "scale": 0.9,
+          "z": 2.0,
+          "animation": "static"
+        }
+      ],
+      "id": "dev",
+      "name": "Разработка",
+      "slots": [],
+      "unlock_condition": {
+        "type": "always"
+      }
+    },
+    {
+      "background": "res://themes/ai_startup/backgrounds/bg_coworking.png",
+      "decor_items": [
+        {
+          "id": "server_rack",
+          "name": "Серверная стойка",
+          "description": "С мигающими огоньками",
+          "cost": 50000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/server_rack.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/server_rack.png",
+          "room": "infra",
+          "position": {
+            "x": 0.88,
+            "y": 0.55
+          },
+          "scale": 1.3,
+          "z": 2.0,
+          "animation": "static"
+        },
+        {
+          "id": "fire_extinguisher",
+          "name": "Огнетушитель",
+          "description": "Обязателен в серверной!",
+          "cost": 100000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/fire_extinguisher.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/fire_extinguisher.png",
+          "room": "infra",
+          "position": {
+            "x": 0.1,
+            "y": 0.6
+          },
+          "scale": 0.9,
+          "z": 2.0,
+          "animation": "static"
+        },
+        {
+          "id": "energy_fridge",
+          "name": "Холодильник энергетиков",
+          "description": "Мини-холодильник, забитый банками",
+          "cost": 250000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/energy_fridge.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/energy_fridge.png",
+          "room": "infra",
+          "position": {
+            "x": 0.2,
+            "y": 0.7
+          },
+          "scale": 1.2,
+          "z": 1.0,
+          "animation": "static"
+        },
+        {
+          "id": "poster_works",
+          "name": "Плакат It works on my machine",
+          "description": "Классика DevOps",
+          "cost": 500000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/poster_works.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/poster_works.png",
+          "room": "infra",
+          "position": {
+            "x": 0.4,
+            "y": 0.25
+          },
+          "scale": 1.0,
+          "z": 0.0,
+          "animation": "static"
+        },
+        {
+          "id": "patch_panel",
+          "name": "Патч-панель с кабелями",
+          "description": "Сетевое оборудование",
+          "cost": 1000000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/patch_panel.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/patch_panel.png",
+          "room": "infra",
+          "position": {
+            "x": 0.7,
+            "y": 0.35
+          },
+          "scale": 1.0,
+          "z": 1.0,
+          "animation": "static"
+        },
+        {
+          "id": "bug_board",
+          "name": "Доска с баг-репортами",
+          "description": "Красные стикеры BUG",
+          "cost": 5000000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/bug_board.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/bug_board.png",
+          "room": "infra",
+          "position": {
+            "x": 0.55,
+            "y": 0.3
+          },
+          "scale": 1.1,
+          "z": 1.0,
+          "animation": "static"
+        },
+        {
+          "id": "test_bench",
+          "name": "Тестовый стенд",
+          "description": "С проводами и устройствами",
+          "cost": 10000000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/test_bench.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/test_bench.png",
+          "room": "infra",
+          "position": {
+            "x": 0.45,
+            "y": 0.65
+          },
+          "scale": 1.2,
+          "z": 2.0,
+          "animation": "static"
+        },
+        {
+          "id": "do_not_touch",
+          "name": "Коробка DO NOT TOUCH",
+          "description": "Никто не знает что внутри",
+          "cost": 25000000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/do_not_touch.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/do_not_touch.png",
+          "room": "infra",
+          "position": {
+            "x": 0.3,
+            "y": 0.78
+          },
+          "scale": 0.9,
+          "z": 3.0,
+          "animation": "static"
+        },
+        {
+          "id": "network_switch",
+          "name": "Сетевой коммутатор",
+          "description": "С кучей портов",
+          "cost": 50000000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/network_switch.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/network_switch.png",
+          "room": "infra",
+          "position": {
+            "x": 0.75,
+            "y": 0.72
+          },
+          "scale": 1.0,
+          "z": 2.0,
+          "animation": "static"
+        },
+        {
+          "id": "poster_friday",
+          "name": "Постер Friday Deploy",
+          "description": "С черепом и костями",
+          "cost": 100000000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/poster_friday.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/poster_friday.png",
+          "room": "infra",
+          "position": {
+            "x": 0.15,
+            "y": 0.25
+          },
+          "scale": 1.0,
+          "z": 0.0,
+          "animation": "static"
+        }
+      ],
+      "id": "infra",
+      "name": "Инфра и QA",
+      "slots": [],
+      "unlock_condition": {
+        "type": "upgrade_owned",
+        "upgrade_id": "devops"
+      }
+    },
+    {
+      "background": "res://themes/ai_startup/backgrounds/bg_office.png",
+      "decor_items": [
+        {
+          "id": "jira_board",
+          "name": "Jira-доска",
+          "description": "Со стикерами задач",
+          "cost": 100000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/jira_board.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/jira_board.png",
+          "room": "management",
+          "position": {
+            "x": 0.5,
+            "y": 0.28
+          },
+          "scale": 1.2,
+          "z": 1.0,
+          "animation": "static"
+        },
+        {
+          "id": "premium_coffee",
+          "name": "Кофемашина премиум",
+          "description": "Не обычная, а дорогая",
+          "cost": 1000000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/premium_coffee.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/premium_coffee.png",
+          "room": "management",
+          "position": {
+            "x": 0.18,
+            "y": 0.58
+          },
+          "scale": 1.2,
+          "z": 2.0,
+          "animation": "static"
+        },
+        {
+          "id": "success_painting",
+          "name": "Картина Успешный успех",
+          "description": "Абстрактная, дорогая на вид",
+          "cost": 5000000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/success_painting.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/success_painting.png",
+          "room": "management",
+          "position": {
+            "x": 0.25,
+            "y": 0.22
+          },
+          "scale": 1.1,
+          "z": 0.0,
+          "animation": "static"
+        },
+        {
+          "id": "startup_trophy",
+          "name": "Трофей Лучший стартап",
+          "description": "Золотой кубок",
+          "cost": 10000000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/startup_trophy.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/startup_trophy.png",
+          "room": "management",
+          "position": {
+            "x": 0.65,
+            "y": 0.55
+          },
+          "scale": 0.9,
+          "z": 3.0,
+          "animation": "static"
+        },
+        {
+          "id": "book_7habits",
+          "name": "Книга 7 навыков",
+          "description": "Пародия на бизнес-литературу",
+          "cost": 25000000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/book_7habits.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/book_7habits.png",
+          "room": "management",
+          "position": {
+            "x": 0.35,
+            "y": 0.6
+          },
+          "scale": 0.7,
+          "z": 3.0,
+          "animation": "static"
+        },
+        {
+          "id": "monopoly",
+          "name": "Настольная игра Монополия",
+          "description": "Символ капитализма",
+          "cost": 50000000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/monopoly.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/monopoly.png",
+          "room": "management",
+          "position": {
+            "x": 0.45,
+            "y": 0.7
+          },
+          "scale": 1.0,
+          "z": 2.0,
+          "animation": "static"
+        },
+        {
+          "id": "rolex",
+          "name": "Часы Rolex",
+          "description": "На стене",
+          "cost": 100000000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/rolex.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/rolex.png",
+          "room": "management",
+          "position": {
+            "x": 0.85,
+            "y": 0.28
+          },
+          "scale": 1.0,
+          "z": 1.0,
+          "animation": "static"
+        },
+        {
+          "id": "gold_pen",
+          "name": "Дорогая ручка в подставке",
+          "description": "Для подписания контрактов",
+          "cost": 250000000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/gold_pen.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/gold_pen.png",
+          "room": "management",
+          "position": {
+            "x": 0.4,
+            "y": 0.55
+          },
+          "scale": 0.6,
+          "z": 4.0,
+          "animation": "static"
+        },
+        {
+          "id": "palm",
+          "name": "Пальма в горшке",
+          "description": "Большое статусное растение",
+          "cost": 500000000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/palm.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/palm.png",
+          "room": "management",
+          "position": {
+            "x": 0.12,
+            "y": 0.72
+          },
+          "scale": 1.5,
+          "z": 1.0,
+          "animation": "sway"
+        },
+        {
+          "id": "ceo_diploma",
+          "name": "Диплом CEO года",
+          "description": "В рамке на стене",
+          "cost": 1000000000.0,
+          "icon": "res://themes/ai_startup/sprites/decor/ceo_diploma.png",
+          "sprite": "res://themes/ai_startup/sprites/decor/ceo_diploma.png",
+          "room": "management",
+          "position": {
+            "x": 0.72,
+            "y": 0.22
+          },
+          "scale": 1.0,
+          "z": 0.0,
+          "animation": "static"
+        }
+      ],
+      "id": "management",
+      "name": "Менеджмент",
+      "slots": [],
+      "unlock_condition": {
+        "type": "upgrade_owned",
+        "upgrade_id": "product_manager"
+      }
+    }
+  ],
+  "style": {
+    "accent1": "#3D5AFE",
+    "accent2": "#00E676",
+    "accent3": "#FFD600",
+    "accent4": "#FF3D71",
+    "bg_dark": "#1A1B2E",
+    "bg_light": "#F5F0E8",
+    "outline": "#000000",
+    "text_dark": "#1A1B2E",
+    "text_light": "#F5F0E8"
+  },
+  "theme_name": "AI Startup Simulator",
+  "ui_texts": {
+    "buy_button": "Купить",
+    "category_ai": "ИИ",
+    "category_infra": "Инфра",
+    "category_management": "Менеджмент",
+    "category_team": "Команда",
+    "category_tools": "Инструменты",
+    "click_stat": "+{value} за клик",
+    "offline_popup_text": "Ваша команда написала {amount} строк кода!",
+    "offline_popup_title": "Пока вас не было...",
+    "passive_stat": "+{value}/сек",
+    "resource_label": "{amount} {name}",
+    "shop_title": "Улучшения"
+  },
+  "upgrades": [
+    {
+      "base_cost": 10.0,
+      "category": "tools",
+      "cost_multiplier": 1.15,
+      "description": "Свайпы по клавишам звучат как музыка",
+      "icon": "res://themes/ai_startup/sprites/keyboard.png",
+      "id": "keyboard",
+      "max_level": 100.0,
+      "name": "Мех. клавиатура",
+      "office_item": "keyboard_item",
+      "type": "active",
+      "value_per_level": 1.0
+    },
+    {
+      "base_cost": 250.0,
+      "category": "tools",
+      "cost_multiplier": 1.18,
+      "description": "+2 к коду за клик",
+      "icon": "res://themes/ai_startup/sprites/coffee.png",
+      "id": "coffee_machine",
+      "max_level": 50.0,
+      "name": "Кофемашина",
+      "office_item": "coffee_item",
+      "type": "active",
+      "value_per_level": 2.0
+    },
+    {
+      "base_cost": 50.0,
+      "category": "team",
+      "cost_multiplier": 1.2,
+      "description": "Гуглит всё на StackOverflow",
+      "icon": "res://themes/ai_startup/sprites/junior.png",
+      "id": "junior",
+      "max_level": 50.0,
+      "name": "Джун-разработчик",
+      "office_item": "junior_char",
+      "type": "passive",
+      "value_per_level": 0.5,
+      "visual_tier": 1.0
+    },
+    {
+      "base_cost": 600.0,
+      "category": "team",
+      "cost_multiplier": 1.22,
+      "description": "Пишет код, который не стыдно показать",
+      "icon": "res://themes/ai_startup/sprites/middle.png",
+      "id": "middle",
+      "max_level": 40.0,
+      "name": "Мидл-разработчик",
+      "office_item": "middle_char",
+      "type": "passive",
+      "value_per_level": 3.0,
+      "visual_tier": 2.0
+    },
+    {
+      "base_cost": 8000.0,
+      "category": "team",
+      "cost_multiplier": 1.25,
+      "description": "Отказался от встреч, пишет код в наушниках",
+      "icon": "res://themes/ai_startup/sprites/senior.png",
+      "id": "senior",
+      "max_level": 30.0,
+      "name": "Сеньор-разработчик",
+      "office_item": "senior_char",
+      "type": "passive",
+      "value_per_level": 15.0,
+      "visual_tier": 3.0
+    },
+    {
+      "base_cost": 50000.0,
+      "category": "infra",
+      "cost_multiplier": 1.28,
+      "description": "Деплоит в пятницу. Бесстрашный.",
+      "icon": "res://themes/ai_startup/sprites/devops.png",
+      "id": "devops",
+      "max_level": 25.0,
+      "name": "DevOps-инженер",
+      "office_item": "devops_char",
+      "type": "passive",
+      "value_per_level": 80.0,
+      "visual_tier": 4.0
+    },
+    {
+      "base_cost": 300000.0,
+      "category": "infra",
+      "cost_multiplier": 1.3,
+      "description": "Находит баги раньше, чем вы их напишете",
+      "icon": "res://themes/ai_startup/sprites/qa.png",
+      "id": "qa",
+      "max_level": 20.0,
+      "name": "QA-инженер",
+      "office_item": "qa_char",
+      "type": "passive",
+      "value_per_level": 400.0,
+      "visual_tier": 5.0
+    },
+    {
+      "base_cost": 2000000.0,
+      "category": "management",
+      "cost_multiplier": 1.32,
+      "description": "Двигает фичи по Jira-доске",
+      "icon": "res://themes/ai_startup/sprites/pm.png",
+      "id": "product_manager",
+      "max_level": 15.0,
+      "name": "Продакт-менеджер",
+      "office_item": "pm_char",
+      "type": "passive",
+      "value_per_level": 2000.0,
+      "visual_tier": 6.0
+    },
+    {
+      "base_cost": 15000000.0,
+      "category": "management",
+      "cost_multiplier": 1.35,
+      "description": "Проводит стендапы и разблокирует команду",
+      "icon": "res://themes/ai_startup/sprites/teamlead.png",
+      "id": "teamlead",
+      "max_level": 10.0,
+      "name": "Тимлид",
+      "office_item": "teamlead_char",
+      "type": "passive",
+      "value_per_level": 10000.0,
+      "visual_tier": 7.0
+    },
+    {
+      "base_cost": 100000000.0,
+      "category": "management",
+      "cost_multiplier": 1.4,
+      "description": "Принимает архитектурные решения в душе",
+      "icon": "res://themes/ai_startup/sprites/cto.png",
+      "id": "cto",
+      "max_level": 7.0,
+      "name": "CTO",
+      "office_item": "cto_char",
+      "type": "passive",
+      "value_per_level": 50000.0,
+      "visual_tier": 8.0
+    },
+    {
+      "base_cost": 1000000000.0,
+      "category": "ai",
+      "cost_multiplier": 1.5,
+      "description": "Пишет код за вас. Пока что.",
+      "icon": "res://themes/ai_startup/sprites/ai.png",
+      "id": "ai_assistant",
+      "max_level": 5.0,
+      "name": "ИИ-ассистент",
+      "office_item": "ai_robot",
+      "type": "passive",
+      "value_per_level": 250000.0,
+      "visual_tier": 9.0
+    },
+    {
+      "base_cost": 1200.0,
+      "category": "tools",
+      "cost_multiplier": 1.2,
+      "description": "+5 к коду за клик",
+      "icon": "res://themes/ai_startup/sprites/ide.png",
+      "id": "ide",
+      "max_level": 50.0,
+      "name": "Автодополнение IDE",
+      "office_item": "ide_item",
+      "type": "active",
+      "value_per_level": 5.0
+    },
+    {
+      "base_cost": 10000.0,
+      "category": "team",
+      "cost_multiplier": 1.0,
+      "description": "Прямоугольный друг — раз в 5 мин кликает ×10",
+      "icon": "res://themes/ai_startup/sprites/characters/claude/pose_0.png",
+      "id": "claude_mascot",
+      "max_level": 1.0,
+      "name": "Клод (ИИ-маскот)",
+      "office_item": "claude_char",
+      "type": "special",
+      "value_per_level": 5.0,
+      "visual_tier": 2.0
+    }
+  ],
+  "xp_icon": "res://themes/ai_startup/sprites/ui/xp_icon.png",
+  "catalog_version": 2
 }
