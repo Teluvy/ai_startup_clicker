@@ -20,19 +20,20 @@
 			"sprite": "res://themes/ai_startup/sprites/achievements/silver_cert.png",
 			"threshold": 100000000.0,
 			"wall_position": {
-				"x": 0.60461540222168,
-				"y": 0.324054026603699
+				"x": 0.50461540222168,
+				"y": 0.379189133644104
 			}
 		},
 		{
 			"id": "ach_1b",
 			"name": "Миллиардер",
 			"reward_text": "🥇 Миллиардер",
+			"scale": 0.9,
 			"sprite": "res://themes/ai_startup/sprites/achievements/gold_cert.png",
 			"threshold": 1000000000.0,
 			"wall_position": {
-				"x": 0.46,
-				"y": 0.28
+				"x": 0.504230795966254,
+				"y": 0.436756753921509
 			}
 		},
 		{
@@ -93,8 +94,8 @@
 			"id": "whiteboard",
 			"name": "Доска с архитектурой",
 			"position": {
-				"x": 0.5,
-				"y": 0.25
+				"x": 0.2,
+				"y": 0.347567558288574
 			},
 			"scale": 1.0,
 			"sprite": "res://themes/ai_startup/sprites/whiteboard.png"
@@ -121,8 +122,8 @@
 			"id": "rolex",
 			"name": "Rolex на стене",
 			"position": {
-				"x": 0.942421468098958,
-				"y": 0.284407472610474
+				"x": 0.515498352050781,
+				"y": 0.263866949081421
 			},
 			"scale": 1.0,
 			"sprite": "res://themes/ai_startup/sprites/rolex.png"
@@ -149,8 +150,8 @@
 			"id": "plant_big",
 			"name": "Большой кактус",
 			"position": {
-				"x": 0.0607207404242622,
-				"y": 0.793659210205078
+				"x": 0.88076900906033,
+				"y": 0.717837858200073
 			},
 			"scale": 1.0,
 			"sprite": "res://themes/ai_startup/sprites/plant.png",
@@ -305,8 +306,13 @@
 	"office_layout": {
 		"ach_100m": {
 			"scale": 0.9,
-			"x": 0.60461540222168,
-			"y": 0.324054026603699
+			"x": 0.50461540222168,
+			"y": 0.379189133644104
+		},
+		"ach_1b": {
+			"scale": 0.9,
+			"x": 0.504230795966254,
+			"y": 0.436756753921509
 		},
 		"ach_1m": {
 			"scale": 0.9,
@@ -629,8 +635,8 @@
 					"id": "whiteboard",
 					"name": "Доска с архитектурой",
 					"position": {
-						"x": 0.5,
-						"y": 0.42
+						"x": 0.2,
+						"y": 0.347567558288574
 					},
 					"scale": 1.0,
 					"sprite": "res://themes/ai_startup/sprites/whiteboard.png",
@@ -656,8 +662,8 @@
 					"id": "rolex",
 					"name": "Rolex на стене",
 					"position": {
-						"x": 0.565498352050781,
-						"y": 0.261704778671265
+						"x": 0.515498352050781,
+						"y": 0.263866949081421
 					},
 					"scale": 1.0,
 					"sprite": "res://themes/ai_startup/sprites/rolex.png",
@@ -686,8 +692,8 @@
 					"id": "plant_big",
 					"name": "Большой кактус",
 					"position": {
-						"x": 0.5,
-						"y": 0.36
+						"x": 0.88076900906033,
+						"y": 0.717837858200073
 					},
 					"scale": 1.0,
 					"sprite": "res://themes/ai_startup/sprites/plant.png",

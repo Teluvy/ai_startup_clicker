@@ -53,8 +53,12 @@ func setup(manager: GameManager) -> void:
 
 func _reposition_all() -> void:
 	for id in spawned_items:
+		if not spawned_items.has(id):
+			continue
 		var conf: Dictionary = layout.get(id, {})
 		var node: Control = spawned_items[id]
+		if node == null:
+			continue
 		var sc: float = float(conf.get("scale", 0.75))
 		var sz := Vector2(96, 96) * sc
 		node.size = sz
@@ -62,16 +66,46 @@ func _reposition_all() -> void:
 		_place_node(node, float(conf.get("x", 0.5)), float(conf.get("y", 0.5)), sz)
 		if roam_nodes.has(id):
 			roam_nodes[id]["base_x"] = node.position.x
-	for d in theme_data.get("decor_items", []):
-		var id: String = d.get("id", "")
-		if spawned_decor.has(id):
-			var pos: Dictionary = d.get("position", {"x": 0.5, "y": 0.5})
-			var sc2: float = float(d.get("scale", 1.0))
-			var sz2 := Vector2(64, 64) * sc2
-			var node2: Control = spawned_decor[id]
-			node2.size = sz2
-			node2.custom_minimum_size = sz2
-			_place_node(node2, float(pos.get("x", 0.5)), float(pos.get("y", 0.5)), sz2)
+	# IMPORTANT: positions from CURRENT ROOM decor, not global catalog
+	for d in get_current_room_decor():
+		var id: String = str(d.get("id", ""))
+		if id == "" or not spawned_decor.has(id):
+			continue
+		var pos: Dictionary = d.get("position", {"x": 0.5, "y": 0.5})
+		var sc2: float = float(d.get("scale", 1.0))
+		var sz2 := Vector2(64, 64) * sc2
+		var node2: Control = spawned_decor[id]
+		if node2 == null:
+			continue
+		node2.size = sz2
+		node2.custom_minimum_size = sz2
+		node2.pivot_offset = sz2 * 0.5
+		node2.scale = Vector2.ONE
+		_place_node(node2, float(pos.get("x", 0.5)), float(pos.get("y", 0.5)), sz2)
+	for id in achievement_nodes.keys():
+		if not achievement_nodes.has(id):
+			continue
+		var node3: Control = achievement_nodes[id]
+		if node3 == null:
+			continue
+		var conf3: Dictionary = layout.get(id, {})
+		var pos3x := float(conf3.get("x", 0.2))
+		var pos3y := float(conf3.get("y", 0.3))
+		var sc3 := float(conf3.get("scale", 0.9))
+		if conf3.is_empty() and gm:
+			for a in gm.achievements_def:
+				if str(a.get("id", "")) == id:
+					var wp: Dictionary = a.get("wall_position", {"x": 0.2, "y": 0.3})
+					pos3x = float(wp.get("x", 0.2))
+					pos3y = float(wp.get("y", 0.3))
+					sc3 = float(a.get("scale", 0.9))
+					break
+		var sz3 := Vector2(72, 72) * sc3
+		node3.size = sz3
+		node3.custom_minimum_size = sz3
+		node3.pivot_offset = sz3 * 0.5
+		node3.scale = Vector2.ONE
+		_place_node(node3, pos3x, pos3y, sz3)
 	_apply_room_visibility()
 
 func _process(delta: float) -> void:
@@ -383,6 +417,15 @@ func _sync_decor() -> void:
 			_place_node(node, float(pos.get("x", 0.5)), float(pos.get("y", 0.5)), sz)
 
 func _spawn_decor(def: Dictionary) -> void:
+	var decor_id: String = str(def.get("id", ""))
+	if decor_id == "":
+		return
+	# Replace existing node for this id (avoid duplicates / stuck state)
+	if spawned_decor.has(decor_id):
+		var oldn: Control = spawned_decor[decor_id]
+		spawned_decor.erase(decor_id)
+		if is_instance_valid(oldn):
+			oldn.queue_free()
 	var path: String = str(def.get("sprite", def.get("icon", "")))
 	var tex = null
 	if path != "" and ResourceLoader.exists(path):
@@ -392,8 +435,10 @@ func _spawn_decor(def: Dictionary) -> void:
 		tr.texture = tex
 	else:
 		# Placeholder so item remains editable in admin even if sprite missing
-		tr.custom_minimum_size = Vector2(64, 64)
-		tr.modulate = Color(0.6, 0.9, 0.6, 1.0)
+		var placeholder := PlaceholderTexture2D.new()
+		placeholder.size = Vector2(64, 64)
+		tr.texture = placeholder
+		tr.modulate = Color(0.55, 0.85, 0.55, 1.0)
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	var sc: float = float(def.get("scale", 1.0))
@@ -402,21 +447,26 @@ func _spawn_decor(def: Dictionary) -> void:
 	tr.size = sz
 	tr.mouse_filter = Control.MOUSE_FILTER_STOP if admin_drag_mode else Control.MOUSE_FILTER_IGNORE
 	tr.z_index = mini(int(def.get("z", 1)), 20)
-	var decor_id: String = def.get("id", "")
 	tr.set_meta("office_id", decor_id)
 	tr.set_meta("is_decor", true)
 	tr.gui_input.connect(_on_item_gui_input.bind(decor_id, true))
-	decor_layer.add_child(tr)
+	if decor_layer:
+		decor_layer.add_child(tr)
+	else:
+		add_child(tr)
 	spawned_decor[decor_id] = tr
 	var pos: Dictionary = def.get("position", {"x": 0.5, "y": 0.5})
+	tr.pivot_offset = sz * 0.5
+	tr.scale = Vector2.ONE
 	_place_node(tr, float(pos.get("x", 0.5)), float(pos.get("y", 0.5)), sz)
-	tr.modulate.a = 0.0
-	tr.pivot_offset = sz / 2
-	tr.scale = Vector2(0.5, 0.5)
-	var tw := create_tween()
-	tw.set_parallel(true)
-	tw.tween_property(tr, "modulate:a", 1.0, 0.3)
-	tw.tween_property(tr, "scale", Vector2(1, 1), 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	if admin_drag_mode:
+		tr.modulate = Color(1.2, 1.15, 0.9, 1.0)
+	else:
+		tr.modulate.a = 0.0
+		var tw := create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(tr, "modulate:a", 1.0, 0.3)
+		tw.tween_property(tr, "scale", Vector2(1, 1), 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
@@ -471,31 +521,40 @@ func set_decor_layout(id: String, x: float, y: float, scale: float = 1.0) -> voi
 			continue
 		var arr: Array = room.get("decor_items", [])
 		for d in arr:
-			if d.get("id", "") == id:
+			if str(d.get("id", "")) == id:
 				d["position"] = {"x": x, "y": y}
 				d["scale"] = scale
 				updated = true
 				break
 		if not updated:
-			# add entry for this room
 			var base := {}
 			for g in theme_data.get("decor_items", []):
-				if g.get("id", "") == id:
+				if str(g.get("id", "")) == id:
 					base = g.duplicate(true)
 					break
-			if not base.is_empty():
-				base["position"] = {"x": x, "y": y}
-				base["scale"] = scale
-				arr.append(base)
-				room["decor_items"] = arr
-				updated = true
+			if base.is_empty():
+				base = {"id": id, "name": id, "sprite": "", "icon": ""}
+			base["position"] = {"x": x, "y": y}
+			base["scale"] = scale
+			arr.append(base)
+			room["decor_items"] = arr
+			updated = true
 		break
+	# Keep global catalog in sync so _reposition_all / export never fight room data
+	for g in theme_data.get("decor_items", []):
+		if str(g.get("id", "")) == id:
+			g["position"] = {"x": x, "y": y}
+			g["scale"] = scale
+			break
 	_rebuild_room_decor_defs()
+	theme_data["rooms"] = rooms_data
 	if spawned_decor.has(id):
 		var node: Control = spawned_decor[id]
 		var sz := Vector2(64, 64) * scale
 		node.size = sz
 		node.custom_minimum_size = sz
+		node.pivot_offset = sz * 0.5
+		node.scale = Vector2.ONE
 		_place_node(node, x, y, sz)
 	layout_item_moved.emit(id, x, y)
 
@@ -702,8 +761,11 @@ func admin_show_all_items() -> void:
 		if spawned_items.has(id):
 			spawned_items[id].visible = (room2 == current_room)
 	# Decor: full list for current room (ignore owned in editor)
-	for id in spawned_decor.keys():
-		spawned_decor[id].queue_free()
+	var old_ids: Array = spawned_decor.keys()
+	for id in old_ids:
+		var n: Control = spawned_decor.get(id)
+		if n and is_instance_valid(n):
+			n.queue_free()
 	spawned_decor.clear()
 	for d in get_current_room_decor():
 		var did: String = str(d.get("id", ""))
@@ -711,12 +773,19 @@ func admin_show_all_items() -> void:
 			continue
 		_spawn_decor(d)
 		if spawned_decor.has(did):
-			spawned_decor[did].visible = true
-			spawned_decor[did].mouse_filter = Control.MOUSE_FILTER_STOP
-			spawned_decor[did].modulate = Color(1.2, 1.15, 0.9, 1.0)
+			var dn: Control = spawned_decor[did]
+			dn.visible = true
+			dn.mouse_filter = Control.MOUSE_FILTER_STOP
+			dn.modulate = Color(1.2, 1.15, 0.9, 1.0)
+			dn.scale = Vector2.ONE
 	_apply_achievement_visibility()
 	_reposition_all()
 	_apply_room_visibility()
+	# Re-apply drag interactivity after reposition
+	for id2 in spawned_decor.keys():
+		if spawned_decor.has(id2) and spawned_decor[id2]:
+			spawned_decor[id2].mouse_filter = Control.MOUSE_FILTER_STOP
+			spawned_decor[id2].visible = true
 
 func get_layout_json_text() -> String:
 	return JSON.stringify(export_layout_dict(), "\t")
@@ -828,10 +897,13 @@ func _commit_drag(item_id: String, is_decor: bool) -> void:
 				break
 	elif is_decor:
 		var sc2 := 1.0
-		for d in theme_data.get("decor_items", []):
-			if d.get("id", "") == item_id:
+		for d in get_current_room_decor():
+			if str(d.get("id", "")) == item_id:
 				sc2 = float(d.get("scale", 1.0))
 				break
+		# Prefer actual node size if already scaled by admin
+		if node.size.x > 1.0:
+			sc2 = node.size.x / 64.0
 		set_decor_layout(item_id, nx, ny, sc2)
 	else:
 		var sc3 := float(layout.get(item_id, {}).get("scale", 0.75))
