@@ -1,7 +1,3 @@
-res://PROJECT.md
-res://scenes/floating_text.tscn
-res://scenes/main.tscn
-res://scenes/upgrade_item.tscn
 res://scripts/floating_text.gd
 res://scripts/game_manager.gd
 res://scripts/main.gd

@@ -1,5 +1,6 @@
-6d3b77f294a95ad2bb592a87da89201d
-::res://::1798302172
+031fd14c4f62f09d974deed29042f09b
+::res://::1798312979
+export_presets.cfg::TextFile::-1::1798312834::0::1::::<><><>0<>0<><>::
 PROJECT.md::TextFile::-1::1798290842::0::1::::<><><>0<>0<><>::
 README.md::TextFile::-1::1798290842::0::1::::<><><>0<>0<><>::
 ::res://audio/::1798148090
@@ -19,7 +20,7 @@ upgrade_item.gd::GDScript::6065827020554008221::1798291270::0::1::::<>PanelConta
 ::res://themes/::1798302100
 space_junk_example.json::JSON::-1::1798291270::0::1::::<><><>0<>0<><>::
 ::res://themes/ai_startup/::1798302100
-theme_config.json::JSON::-1::1798291270::0::1::::<><><>0<>0<><>::
+theme_config.json::JSON::-1::1798308902::0::1::::<><><>0<>0<><>::
 ::res://themes/ai_startup/backgrounds/::1798302242
 bg_coworking.png::CompressedTexture2D::2478523675978220045::1798302223::1798302242::1::::<><><>0<>0<>35caf17d054399eeecfd99af1e2a1881<>res://.godot/imported/bg_coworking.png-a4632e229ddf92eff4cbcef687e74524.ctex::
 bg_garage.png::CompressedTexture2D::865901443677271048::1798291270::1798291270::1::::<><><>0<>0<>348e10ce6cea5333ea65ac35f31dbbfc<>res://.godot/imported/bg_garage.png-61ff35e10e8d5a337a0c2f188fe3c40e.ctex::
@@ -103,7 +104,7 @@ pose_0.png::CompressedTexture2D::6263460825598916612::1798291270::1798291270::1:
 pose_1.png::CompressedTexture2D::9017682011436196773::1798291270::1798291270::1::::<><><>0<>0<>30c889c5e1f38044592060a1c8c9508a<>res://.godot/imported/pose_1.png-944c4df8e0a8fba3fa52925208b0a9b2.ctex::
 pose_2.png::CompressedTexture2D::7241306343065248678::1798291270::1798291270::1::::<><><>0<>0<>1b9d12720b9b3a3824869032ea942736<>res://.godot/imported/pose_2.png-ec81b4fa7ee4bd5b8cd521d2d2467834.ctex::
 pose_3.png::CompressedTexture2D::8089705818645825357::1798291270::1798291270::1::::<><><>0<>0<>bf63fc4953b03de4bf7475f039e1a180<>res://.godot/imported/pose_3.png-c839499d7de41a0ff6ffcf74e7e75942.ctex::
-::res://themes/ai_startup/sprites/decor/::1798304704
+::res://themes/ai_startup/sprites/decor/::1798308571
 beanbag.png::CompressedTexture2D::8950511901130678367::1798303980::1798308571::1::::<><><>0<>0<>d81ff32e8a667cecfbbef90d83163086<>res://.godot/imported/beanbag.png-6aeef2eaec96a1e35324d15d2cc02121.ctex::
 book_7habits.png::CompressedTexture2D::1487867518035242951::1798291246::1798302174::1::::<><><>0<>0<>ba3947b00465c784f1059b0733e974f8<>res://.godot/imported/book_7habits.png-d851c00a8cbe6467d6482487db53936c.ctex::
 bug_board.png::CompressedTexture2D::6716510331842978400::1798291246::1798302174::1::::<><><>0<>0<>bf1d520f7c38f0cf6b7e79c667e8e312<>res://.godot/imported/bug_board.png-1077e8859eea163f9cb869628389b7de.ctex::

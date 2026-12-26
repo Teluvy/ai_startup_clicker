@@ -351,14 +351,23 @@ func _spawn_item(office_id: String, conf: Dictionary) -> void:
 	if conf.get("roam", false) and not admin_drag_mode:
 		roam_nodes[office_id] = {"node": tr, "base_x": tr.position.x, "t": randf() * TAU}
 
-func _place_node(node: Control, nx: float, ny: float, sprite_size: Vector2) -> void:
+func _layout_area_size() -> Vector2:
 	var area := size
 	if area.x < 2.0 or area.y < 2.0:
 		area = get_viewport().get_visible_rect().size
-	node.position = Vector2(
-		area.x * clampf(nx, 0.0, 1.0) - sprite_size.x * 0.5,
-		area.y * clampf(ny, 0.0, 1.0) - sprite_size.y * 0.5
-	)
+	return area
+
+func _place_node(node: Control, nx: float, ny: float, sprite_size: Vector2) -> void:
+	var area := _layout_area_size()
+	nx = clampf(nx, 0.0, 1.0)
+	ny = clampf(ny, 0.0, 1.0)
+	if sprite_size.x > 0.0 and sprite_size.y > 0.0:
+		node.size = sprite_size
+		node.custom_minimum_size = sprite_size
+		node.pivot_offset = sprite_size * 0.5
+	node.scale = Vector2.ONE
+	# local top-left so that center sits at normalized (nx, ny)
+	node.position = Vector2(area.x * nx - sprite_size.x * 0.5, area.y * ny - sprite_size.y * 0.5)
 
 func _despawn_item(office_id: String) -> void:
 	if idle_tweens.has(office_id):
@@ -867,34 +876,56 @@ func _on_item_gui_input(event: InputEvent, item_id: String, is_decor: bool) -> v
 	if not node:
 		return
 	var is_ach: bool = node.get_meta("is_achievement", false)
+	# IMPORTANT: do NOT mix ScreenTouch local coords with node.position — that snaps to (0,0).
+	# Use mouse events (emulated from touch on mobile) + event.relative / event.global_position.
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_LEFT:
-			if mb.pressed:
-				_drag_id = item_id
-				_drag_offset = node.get_global_mouse_position() - node.global_position
-				node.z_index = 50
-			else:
-				if _drag_id == item_id:
-					node.z_index = 8 if is_ach else mini(int((layout.get(item_id, {}) if not is_decor else {}).get("z", 5)), 20)
-					_commit_drag(item_id, is_decor)
-					_drag_id = ""
-			accept_event()
-	elif event is InputEventMouseMotion and _drag_id == item_id:
-		node.global_position = node.get_global_mouse_position() - _drag_offset
-		accept_event()
-	elif event is InputEventScreenTouch:
-		var st := event as InputEventScreenTouch
-		if st.pressed:
+		if mb.button_index != MOUSE_BUTTON_LEFT:
+			return
+		if mb.pressed:
 			_drag_id = item_id
-			_drag_offset = st.position - node.position
+			node.scale = Vector2.ONE
+			# Grab offset from the event itself (reliable on mobile), not get_global_mouse_position()
+			_drag_offset = mb.global_position - node.global_position
+			node.z_index = 50
 		else:
 			if _drag_id == item_id:
+				node.z_index = 8 if is_ach else mini(int((layout.get(item_id, {}) if not is_decor else {}).get("z", 5)), 20)
+				_commit_drag(item_id, is_decor)
+				_drag_id = ""
+		accept_event()
+	elif event is InputEventMouseMotion and _drag_id == item_id:
+		var mm := event as InputEventMouseMotion
+		# Prefer relative delta — stable across parents/scales/safe-areas
+		if mm.relative.length_squared() > 0.0:
+			node.global_position += mm.relative
+		else:
+			node.global_position = mm.global_position - _drag_offset
+		accept_event()
+	# Raw touch only if mouse emulation did not deliver (still convert to global)
+	elif event is InputEventScreenTouch:
+		var st := event as InputEventScreenTouch
+		# In _gui_input, st.position is LOCAL to this Control (the sprite)
+		var touch_global: Vector2 = node.global_position + st.position
+		if st.pressed:
+			_drag_id = item_id
+			node.scale = Vector2.ONE
+			_drag_offset = touch_global - node.global_position  # == st.position, grab point
+			node.z_index = 50
+		else:
+			if _drag_id == item_id:
+				node.z_index = 8 if is_ach else 5
 				_commit_drag(item_id, is_decor)
 				_drag_id = ""
 		accept_event()
 	elif event is InputEventScreenDrag and _drag_id == item_id:
-		node.position = (event as InputEventScreenDrag).position - _drag_offset
+		var sd := event as InputEventScreenDrag
+		# relative is the correct field for ScreenDrag
+		if sd.relative.length_squared() > 0.0:
+			node.global_position += sd.relative
+		else:
+			var touch_global2: Vector2 = node.global_position + sd.position
+			node.global_position = touch_global2 - _drag_offset
 		accept_event()
 
 func _resolve_node(item_id: String) -> Control:
@@ -910,12 +941,16 @@ func _commit_drag(item_id: String, is_decor: bool) -> void:
 	var node: Control = _resolve_node(item_id)
 	if not node:
 		return
-	var area := size
+	node.scale = Vector2.ONE
+	var area := _layout_area_size() if has_method("_layout_area_size") else size
 	if area.x < 2.0 or area.y < 2.0:
-		area = get_viewport().get_visible_rect().size
-	var center := node.position + node.size * 0.5
-	var nx := clampf(center.x / area.x, 0.0, 1.0)
-	var ny := clampf(center.y / area.y, 0.0, 1.0)
+		area = _layout_area_size()
+	var sz: Vector2 = node.size
+	if sz.x < 1.0 or sz.y < 1.0:
+		sz = node.custom_minimum_size
+	var center := node.position + sz * 0.5
+	var nx := clampf(center.x / maxf(area.x, 1.0), 0.0, 1.0)
+	var ny := clampf(center.y / maxf(area.y, 1.0), 0.0, 1.0)
 	var is_ach: bool = node.get_meta("is_achievement", false)
 	if is_ach:
 		var sc := float(layout.get(item_id, {}).get("scale", 0.9))
