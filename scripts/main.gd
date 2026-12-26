@@ -1130,6 +1130,19 @@ func _fill_settings() -> void:
 		_toggle_admin()
 	)
 	list.add_child(admin_b)
+	# Dev cheat — testing only
+	var cheat := Button.new()
+	cheat.text = "🧪 Выдать 1 млрд кода (тест)"
+	cheat.custom_minimum_size = Vector2(0, 44)
+	cheat.add_theme_stylebox_override("normal", _make_flat(Color(0.55, 0.35, 0.75), 3, 8, Vector2(2, 2)))
+	cheat.add_theme_color_override("font_color", Color(1, 1, 1))
+	cheat.pressed.connect(func():
+		if gm:
+			gm._add_resource(1_000_000_000.0)
+			_show_toast("+1 000 000 000 кода", 2.0)
+			_fill_settings()
+	)
+	list.add_child(cheat)
 	# Prestige
 	var h3 := Label.new()
 	h3.text = "🔄 Новая компания (престиж)"
