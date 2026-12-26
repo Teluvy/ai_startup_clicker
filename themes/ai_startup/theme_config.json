@@ -493,9 +493,9 @@
 				"res://themes/ai_startup/sprites/characters/teamlead/pose_3.png"
 			],
 			"room": "management",
-			"scale": 0.82,
-			"x": 0.5,
-			"y": 0.667837810516357,
+			"scale": 2.5,
+			"x": 0.228846062554253,
+			"y": 0.695945930480957,
 			"z": 3.0
 		}
 	},
