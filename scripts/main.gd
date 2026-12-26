@@ -642,10 +642,12 @@ func _on_room_tab(room_id: String) -> void:
 func _build_side_admin_panel() -> void:
 	var modal_root: Control = $ModalLayer/ModalRoot
 	admin_panel = Panel.new()
+	admin_panel.name = "AdminPanel"
 	admin_panel.visible = false
+	admin_panel.z_index = 100
 	admin_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	admin_panel.offset_top = -210
-	admin_panel.offset_bottom = -8
+	admin_panel.offset_top = -260
+	admin_panel.offset_bottom = -12
 	admin_panel.offset_left = 8
 	admin_panel.offset_right = -8
 	modal_root.add_child(admin_panel)
@@ -672,15 +674,20 @@ func _build_side_admin_panel() -> void:
 	close_b.pressed.connect(_toggle_admin)
 	row.add_child(close_b)
 	var save_b := Button.new()
-	save_b.text = "Сохранить"
-	save_b.custom_minimum_size = Vector2(110, 40)
-	save_b.pressed.connect(func():
-		if office_mgr:
-			office_mgr.save_layout_override()
-			save_b.text = "OK ✓"
-			get_tree().create_timer(0.8).timeout.connect(func(): save_b.text = "Сохранить")
-	)
+	save_b.name = "AdminSaveBtn"
+	save_b.text = "💾 Сохранить"
+	save_b.custom_minimum_size = Vector2(140, 48)
+	save_b.add_theme_stylebox_override("normal", _make_flat(Color(0.25, 0.75, 0.4), 3, 8, Vector2(2, 2)))
+	save_b.add_theme_color_override("font_color", Color(1, 1, 1))
+	save_b.pressed.connect(_admin_save_clicked)
 	row.add_child(save_b)
+	var cancel_b := Button.new()
+	cancel_b.text = "Отменить"
+	cancel_b.custom_minimum_size = Vector2(110, 48)
+	cancel_b.add_theme_stylebox_override("normal", _make_flat(Color(0.75, 0.35, 0.35), 3, 8, Vector2(2, 2)))
+	cancel_b.add_theme_color_override("font_color", Color(1, 1, 1))
+	cancel_b.pressed.connect(_admin_cancel_clicked)
+	row.add_child(cancel_b)
 	var scale_slider := HSlider.new()
 	scale_slider.name = "AdminScale"
 	scale_slider.min_value = 0.2
@@ -718,9 +725,11 @@ func _toggle_admin() -> void:
 	admin_open = not admin_open
 	admin_panel.visible = admin_open
 	if admin_open:
-		_close_all_modals_soft()
-		admin_panel.add_theme_stylebox_override("panel", _make_flat(Color(0.96, 0.94, 0.91, 0.95), 4, 12, Vector2(3, 3)))
+		_close_all_modals_soft(true)  # do not immediately close admin
+		admin_panel.visible = true
+		admin_panel.add_theme_stylebox_override("panel", _make_flat(Color(0.96, 0.94, 0.91, 0.98), 4, 12, Vector2(3, 3)))
 		if office_mgr:
+			office_mgr.begin_admin_session()
 			office_mgr.set_admin_drag_mode(true)
 			if not office_mgr.layout_item_moved.is_connected(_on_layout_item_moved):
 				office_mgr.layout_item_moved.connect(_on_layout_item_moved)
@@ -728,6 +737,56 @@ func _toggle_admin() -> void:
 		if office_mgr:
 			office_mgr.set_admin_drag_mode(false)
 	_update_modal_layers()
+
+func _admin_save_clicked() -> void:
+	# Confirm dialog
+	var layer := CanvasLayer.new()
+	layer.layer = 50
+	add_child(layer)
+	var panel := Panel.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.custom_minimum_size = Vector2(300, 160)
+	panel.offset_left = -150
+	panel.offset_right = 150
+	panel.offset_top = -80
+	panel.offset_bottom = 80
+	layer.add_child(panel)
+	panel.add_theme_stylebox_override("panel", _make_flat(Color(0.96, 0.94, 0.91), 4, 12, Vector2(3, 3)))
+	var v := VBoxContainer.new()
+	v.set_anchors_preset(Control.PRESET_FULL_RECT)
+	panel.add_child(v)
+	var l := Label.new()
+	l.text = "Сохранить изменения в файлы игры?"
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_color_override("font_color", Color(0.1, 0.1, 0.15))
+	v.add_child(l)
+	var row := HBoxContainer.new()
+	v.add_child(row)
+	var no := Button.new()
+	no.text = "Нет"
+	no.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	no.pressed.connect(func(): layer.queue_free())
+	row.add_child(no)
+	var yes := Button.new()
+	yes.text = "Да, сохранить"
+	yes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	yes.pressed.connect(func():
+		layer.queue_free()
+		if office_mgr:
+			var res: Dictionary = office_mgr.save_theme_to_disk()
+			_show_toast(str(res.get("msg", "Готово")), 2.5)
+	)
+	row.add_child(yes)
+
+func _admin_cancel_clicked() -> void:
+	if office_mgr:
+		office_mgr.cancel_admin_session()
+		office_mgr.set_admin_drag_mode(false)
+	admin_open = false
+	admin_panel.visible = false
+	_update_modal_layers()
+	_show_toast("Изменения отменены", 2.0)
 
 func _on_layout_item_moved(item_id: String, x: float, y: float) -> void:
 	if office_mgr:
@@ -1043,14 +1102,9 @@ func _fill_settings() -> void:
 	terms.custom_minimum_size = Vector2(0, 40)
 	terms.pressed.connect(_show_terms)
 	list.add_child(terms)
-	# About
-	var about := Label.new()
-	about.text = "ℹ️ Версия 1.0.0 · AI Startup Clicker"
-	about.add_theme_color_override("font_color", Color(0.3, 0.3, 0.35))
-	list.add_child(about)
 	# Admin
 	var admin_b := Button.new()
-	admin_b.text = "🛠️ Admin (расстановка)"
+	admin_b.text = "🛠️ Редактор офиса (Admin)"
 	admin_b.custom_minimum_size = Vector2(0, 40)
 	admin_b.pressed.connect(func():
 		_settings_panel.visible = false
@@ -1085,7 +1139,19 @@ func _fill_settings() -> void:
 			office_mgr._refresh_all()
 		_fill_settings()
 	)
+	
 	list.add_child(reset)
+	# About / version (bottom)
+	var about := Label.new()
+	about.text = "ℹ️ О игре"
+	about.add_theme_color_override("font_color", Color(0.1, 0.1, 0.15))
+	list.add_child(about)
+	var ver := str(ProjectSettings.get_setting("application/config/version", "1.0.0"))
+	var ver_l := Label.new()
+	ver_l.text = "Версия: %s" % ver
+	ver_l.add_theme_color_override("font_color", Color(0.45, 0.45, 0.5))
+	ver_l.add_theme_font_size_override("font_size", 13)
+	list.add_child(ver_l)
 
 func _show_terms() -> void:
 	var layer := CanvasLayer.new()
@@ -1291,12 +1357,13 @@ func _project_row(data: Dictionary, active: bool, ap: Dictionary = {}) -> PanelC
 	v.add_child(btn)
 	return row
 
-func _close_all_modals_soft() -> void:
+func _close_all_modals_soft(keep_admin: bool = false) -> void:
 	shop_panel.visible = false
 	decor_panel.visible = false
-	if admin_open:
+	if admin_open and not keep_admin:
 		admin_open = false
-		admin_panel.visible = false
+		if admin_panel:
+			admin_panel.visible = false
 		if office_mgr:
 			office_mgr.set_admin_drag_mode(false)
 	for p in [_ideas_panel, _projects_panel, _invest_panel, _skills_panel, _settings_panel]:

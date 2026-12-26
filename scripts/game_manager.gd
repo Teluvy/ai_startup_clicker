@@ -133,10 +133,16 @@ func _process(delta: float) -> void:
 		_recalculate_stats()
 
 func _load_theme() -> void:
-	if not FileAccess.file_exists(theme_path):
-		push_error("Theme file not found: " + theme_path)
-		return
-	var file := FileAccess.open(theme_path, FileAccess.READ)
+	var load_path := theme_path
+	# Admin-saved theme takes priority
+	if FileAccess.file_exists("user://theme_config.json"):
+		load_path = "user://theme_config.json"
+	if not FileAccess.file_exists(load_path):
+		if not FileAccess.file_exists(theme_path):
+			push_error("Theme file not found: " + theme_path)
+			return
+		load_path = theme_path
+	var file := FileAccess.open(load_path, FileAccess.READ)
 	var text := file.get_as_text()
 	file.close()
 	var json := JSON.new()

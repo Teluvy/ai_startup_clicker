@@ -31,6 +31,8 @@ var rooms_data: Array = []
 var item_room: Dictionary = {}
 var manual_bg_override: String = ""
 var achievement_nodes: Dictionary = {}  # id -> TextureRect
+var room_decor_defs: Dictionary = {}  # room_id -> Array of decor dicts
+var _admin_snapshot: Dictionary = {}  # for cancel
 
 func setup(manager: GameManager) -> void:
 	gm = manager
@@ -38,6 +40,7 @@ func setup(manager: GameManager) -> void:
 	layout = theme_data.get("office_layout", {})
 	backgrounds = theme_data.get("backgrounds", {})
 	rooms_data = theme_data.get("rooms", [])
+	_rebuild_room_decor_defs()
 	_build_item_room_map()
 	gm.upgrades_changed.connect(_on_upgrades_changed)
 	gm.decor_changed.connect(_on_decor_changed)
@@ -336,19 +339,48 @@ func _despawn_item(office_id: String) -> void:
 		spawned_items[office_id].queue_free()
 		spawned_items.erase(office_id)
 
+func _rebuild_room_decor_defs() -> void:
+	room_decor_defs.clear()
+	for room in rooms_data:
+		var rid: String = room.get("id", "dev")
+		var local: Array = room.get("decor_items", [])
+		if local.is_empty():
+			# fallback: global catalog
+			local = theme_data.get("decor_items", [])
+		room_decor_defs[rid] = local
+
+func get_current_room_decor() -> Array:
+	return room_decor_defs.get(current_room, theme_data.get("decor_items", []))
+
 func _sync_decor() -> void:
 	if admin_drag_mode:
 		return
 	var owned: Dictionary = gm.decor_owned
-	for d in theme_data.get("decor_items", []):
+	var wanted: Dictionary = {}
+	for d in get_current_room_decor():
 		var id: String = d.get("id", "")
+		if id == "":
+			continue
 		if owned.get(id, false):
-			if not spawned_decor.has(id):
-				_spawn_decor(d)
+			wanted[id] = d
+	# despawn not in this room / not owned
+	for id in spawned_decor.keys():
+		if not wanted.has(id):
+			spawned_decor[id].queue_free()
+			spawned_decor.erase(id)
+	for id in wanted.keys():
+		if not spawned_decor.has(id):
+			_spawn_decor(wanted[id])
 		else:
-			if spawned_decor.has(id):
-				spawned_decor[id].queue_free()
-				spawned_decor.erase(id)
+			# refresh position for this room
+			var def: Dictionary = wanted[id]
+			var pos: Dictionary = def.get("position", {"x": 0.5, "y": 0.5})
+			var sc: float = float(def.get("scale", 1.0))
+			var node: Control = spawned_decor[id]
+			var sz := Vector2(64, 64) * sc
+			node.size = sz
+			node.custom_minimum_size = sz
+			_place_node(node, float(pos.get("x", 0.5)), float(pos.get("y", 0.5)), sz)
 
 func _spawn_decor(def: Dictionary) -> void:
 	var path: String = def.get("sprite", def.get("icon", ""))
@@ -426,21 +458,46 @@ func set_item_layout(id: String, x: float, y: float, scale: float) -> void:
 	layout_item_moved.emit(id, float(layout[id]["x"]), float(layout[id]["y"]))
 
 func set_decor_layout(id: String, x: float, y: float, scale: float = 1.0) -> void:
-	for d in theme_data.get("decor_items", []):
-		if d.get("id", "") == id:
-			d["position"] = {"x": clampf(x, 0.0, 1.0), "y": clampf(y, 0.0, 1.0)}
-			d["scale"] = clampf(scale, 0.15, 3.0)
-			break
+	x = clampf(x, 0.0, 1.0)
+	y = clampf(y, 0.0, 1.0)
+	scale = clampf(scale, 0.15, 3.0)
+	# Update current room decor entry
+	var updated := false
+	for room in rooms_data:
+		if room.get("id", "") != current_room:
+			continue
+		var arr: Array = room.get("decor_items", [])
+		for d in arr:
+			if d.get("id", "") == id:
+				d["position"] = {"x": x, "y": y}
+				d["scale"] = scale
+				updated = true
+				break
+		if not updated:
+			# add entry for this room
+			var base := {}
+			for g in theme_data.get("decor_items", []):
+				if g.get("id", "") == id:
+					base = g.duplicate(true)
+					break
+			if not base.is_empty():
+				base["position"] = {"x": x, "y": y}
+				base["scale"] = scale
+				arr.append(base)
+				room["decor_items"] = arr
+				updated = true
+		break
+	_rebuild_room_decor_defs()
 	if spawned_decor.has(id):
 		var node: Control = spawned_decor[id]
-		var sz := Vector2(64, 64) * clampf(scale, 0.15, 3.0)
+		var sz := Vector2(64, 64) * scale
 		node.size = sz
 		node.custom_minimum_size = sz
 		_place_node(node, x, y, sz)
 	layout_item_moved.emit(id, x, y)
 
 func export_layout_dict() -> Dictionary:
-	var out := {"office_layout": {}, "decor_positions": {}}
+	var out := {"office_layout": {}, "room_decor": {}, "decor_positions": {}}
 	for id in layout.keys():
 		var c: Dictionary = layout[id]
 		out["office_layout"][id] = {
@@ -448,23 +505,123 @@ func export_layout_dict() -> Dictionary:
 			"y": float(c.get("y", 0.5)),
 			"scale": float(c.get("scale", 0.75))
 		}
+	for room in rooms_data:
+		var rid: String = room.get("id", "")
+		out["room_decor"][rid] = []
+		for d in room.get("decor_items", []):
+			var pos: Dictionary = d.get("position", {"x": 0.5, "y": 0.5})
+			out["room_decor"][rid].append({
+				"id": d.get("id", ""),
+				"x": float(pos.get("x", 0.5)),
+				"y": float(pos.get("y", 0.5)),
+				"scale": float(d.get("scale", 1.0))
+			})
 	for d in theme_data.get("decor_items", []):
 		var id: String = d.get("id", "")
-		var pos: Dictionary = d.get("position", {"x": 0.5, "y": 0.5})
+		var pos2: Dictionary = d.get("position", {"x": 0.5, "y": 0.5})
 		out["decor_positions"][id] = {
-			"x": float(pos.get("x", 0.5)),
-			"y": float(pos.get("y", 0.5)),
+			"x": float(pos2.get("x", 0.5)),
+			"y": float(pos2.get("y", 0.5)),
 			"scale": float(d.get("scale", 1.0))
 		}
 	return out
 
-func save_layout_override() -> void:
-	var f := FileAccess.open("user://office_layout_override.json", FileAccess.WRITE)
+func begin_admin_session() -> void:
+	_admin_snapshot = {
+		"office_layout": layout.duplicate(true),
+		"rooms": rooms_data.duplicate(true),
+		"achievements": gm.achievements_def.duplicate(true) if gm else []
+	}
+
+func cancel_admin_session() -> void:
+	if _admin_snapshot.is_empty():
+		return
+	layout = _admin_snapshot.get("office_layout", layout).duplicate(true)
+	rooms_data = _admin_snapshot.get("rooms", rooms_data).duplicate(true)
+	if gm:
+		gm.achievements_def = _admin_snapshot.get("achievements", gm.achievements_def).duplicate(true)
+		theme_data["rooms"] = rooms_data
+		theme_data["office_layout"] = layout
+		gm.theme_data = theme_data
+	_rebuild_room_decor_defs()
+	_admin_snapshot.clear()
+	for id in spawned_decor.keys():
+		spawned_decor[id].queue_free()
+	spawned_decor.clear()
+	_sync_upgrade_items()
+	_sync_decor()
+	_reposition_all()
+
+func save_layout_override() -> Dictionary:
+	return save_theme_to_disk()
+
+func save_theme_to_disk() -> Dictionary:
+	var ol: Dictionary = theme_data.get("office_layout", {})
+	for id in layout.keys():
+		if not ol.has(id):
+			ol[id] = layout[id].duplicate(true)
+		else:
+			ol[id]["x"] = layout[id].get("x", 0.5)
+			ol[id]["y"] = layout[id].get("y", 0.5)
+			ol[id]["scale"] = layout[id].get("scale", 0.75)
+	theme_data["office_layout"] = ol
+	theme_data["rooms"] = rooms_data
+	if gm:
+		theme_data["achievements"] = gm.achievements_def
+		gm.theme_data = theme_data
+	var text := JSON.stringify(theme_data, "\t")
+	var ok_any := false
+	var notes: Array = []
+	var user_path := "user://theme_config.json"
+	var f := FileAccess.open(user_path, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify(export_layout_dict(), "\t"))
+		f.store_string(text)
 		f.close()
+		ok_any = true
+		notes.append("user://")
+	else:
+		notes.append("user:// fail")
+	var res_path: String = gm.theme_path if gm else "res://themes/ai_startup/theme_config.json"
+	var f2 := FileAccess.open(res_path, FileAccess.WRITE)
+	if f2:
+		f2.store_string(text)
+		f2.close()
+		ok_any = true
+		notes.append("res://")
+	var f3 := FileAccess.open("user://office_layout_override.json", FileAccess.WRITE)
+	if f3:
+		f3.store_string(JSON.stringify(export_layout_dict(), "\t"))
+		f3.close()
+	_admin_snapshot.clear()
+	if ok_any:
+		return {"ok": true, "msg": "Сохранено ✓ (" + ", ".join(notes) + ")"}
+	return {"ok": false, "msg": "Не удалось записать файлы темы"}
 
 func load_layout_override() -> void:
+	# Prefer full theme override written by admin
+	var theme_user := "user://theme_config.json"
+	if FileAccess.file_exists(theme_user):
+		var f0 := FileAccess.open(theme_user, FileAccess.READ)
+		if f0:
+			var txt0 := f0.get_as_text()
+			f0.close()
+			var j0 := JSON.new()
+			if j0.parse(txt0) == OK and typeof(j0.data) == TYPE_DICTIONARY:
+				var td: Dictionary = j0.data
+				# merge key layout fields into live theme
+				if td.has("office_layout"):
+					theme_data["office_layout"] = td["office_layout"]
+					layout = td["office_layout"].duplicate(true)
+				if td.has("rooms"):
+					theme_data["rooms"] = td["rooms"]
+					rooms_data = td["rooms"]
+					_rebuild_room_decor_defs()
+				if td.has("achievements") and gm:
+					gm.achievements_def = td["achievements"]
+					theme_data["achievements"] = td["achievements"]
+				if gm:
+					gm.theme_data = theme_data
+				return
 	var path := "user://office_layout_override.json"
 	if not FileAccess.file_exists(path):
 		return
@@ -484,6 +641,24 @@ func load_layout_override() -> void:
 		layout[id]["x"] = float(o.get("x", 0.5))
 		layout[id]["y"] = float(o.get("y", 0.5))
 		layout[id]["scale"] = float(o.get("scale", 0.75))
+	# per-room decor from override
+	var rd: Dictionary = data.get("room_decor", {})
+	for room in rooms_data:
+		var rid: String = room.get("id", "")
+		if not rd.has(rid):
+			continue
+		var arr: Array = room.get("decor_items", [])
+		for entry in rd[rid]:
+			var eid: String = entry.get("id", "")
+			var found := false
+			for d in arr:
+				if d.get("id", "") == eid:
+					d["position"] = {"x": float(entry.get("x", 0.5)), "y": float(entry.get("y", 0.5))}
+					d["scale"] = float(entry.get("scale", 1.0))
+					found = true
+					break
+		room["decor_items"] = arr
+	_rebuild_room_decor_defs()
 	var dp: Dictionary = data.get("decor_positions", {})
 	for d in theme_data.get("decor_items", []):
 		var id: String = d.get("id", "")
@@ -495,9 +670,13 @@ func admin_show_all_items() -> void:
 	for id in layout.keys():
 		if not spawned_items.has(id):
 			_spawn_item(id, layout[id])
-	for d in theme_data.get("decor_items", []):
+	# Only current room decor for editing
+	for id in spawned_decor.keys():
+		spawned_decor[id].queue_free()
+	spawned_decor.clear()
+	for d in get_current_room_decor():
 		var id: String = d.get("id", "")
-		if id != "" and not spawned_decor.has(id):
+		if id != "":
 			_spawn_decor(d)
 	_reposition_all()
 
@@ -648,6 +827,14 @@ func switch_room(room_id: String) -> void:
 					bg_rect.texture = tex
 			break
 	_update_tier_label()
+	# Clear decor and respawn for this room
+	for id in spawned_decor.keys():
+		spawned_decor[id].queue_free()
+	spawned_decor.clear()
+	if not admin_drag_mode:
+		_sync_decor()
+	else:
+		admin_show_all_items()
 	_apply_room_visibility()
 
 func _apply_room_visibility() -> void:

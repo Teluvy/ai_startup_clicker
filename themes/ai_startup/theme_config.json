@@ -1,755 +1,923 @@
 {
-  "theme_name": "AI Startup Simulator",
-  "resource_name": "Код",
-  "resource_icon": "res://themes/ai_startup/sprites/code_icon.png",
-  "click_button": {
-    "text": "Написать код",
-    "icon": "res://themes/ai_startup/sprites/laptop.png",
-    "base_value": 1.0,
-    "sound": ""
-  },
-  "upgrades": [
-    {
-      "id": "keyboard",
-      "name": "Мех. клавиатура",
-      "description": "Свайпы по клавишам звучат как музыка",
-      "icon": "res://themes/ai_startup/sprites/keyboard.png",
-      "type": "active",
-      "base_cost": 10,
-      "cost_multiplier": 1.15,
-      "value_per_level": 1.0,
-      "max_level": 100,
-      "category": "tools",
-      "office_item": "keyboard_item"
-    },
-    {
-      "id": "coffee_machine",
-      "name": "Кофемашина",
-      "description": "+2 к коду за клик",
-      "icon": "res://themes/ai_startup/sprites/coffee.png",
-      "type": "active",
-      "base_cost": 250,
-      "cost_multiplier": 1.18,
-      "value_per_level": 2.0,
-      "max_level": 50,
-      "category": "tools",
-      "office_item": "coffee_item"
-    },
-    {
-      "id": "junior",
-      "name": "Джун-разработчик",
-      "description": "Гуглит всё на StackOverflow",
-      "icon": "res://themes/ai_startup/sprites/junior.png",
-      "type": "passive",
-      "base_cost": 50,
-      "cost_multiplier": 1.2,
-      "value_per_level": 0.5,
-      "max_level": 50,
-      "category": "team",
-      "office_item": "junior_char",
-      "visual_tier": 1
-    },
-    {
-      "id": "middle",
-      "name": "Мидл-разработчик",
-      "description": "Пишет код, который не стыдно показать",
-      "icon": "res://themes/ai_startup/sprites/middle.png",
-      "type": "passive",
-      "base_cost": 600,
-      "cost_multiplier": 1.22,
-      "value_per_level": 3.0,
-      "max_level": 40,
-      "category": "team",
-      "office_item": "middle_char",
-      "visual_tier": 2
-    },
-    {
-      "id": "senior",
-      "name": "Сеньор-разработчик",
-      "description": "Отказался от встреч, пишет код в наушниках",
-      "icon": "res://themes/ai_startup/sprites/senior.png",
-      "type": "passive",
-      "base_cost": 8000,
-      "cost_multiplier": 1.25,
-      "value_per_level": 15.0,
-      "max_level": 30,
-      "category": "team",
-      "office_item": "senior_char",
-      "visual_tier": 3
-    },
-    {
-      "id": "devops",
-      "name": "DevOps-инженер",
-      "description": "Деплоит в пятницу. Бесстрашный.",
-      "icon": "res://themes/ai_startup/sprites/devops.png",
-      "type": "passive",
-      "base_cost": 50000,
-      "cost_multiplier": 1.28,
-      "value_per_level": 80.0,
-      "max_level": 25,
-      "category": "infra",
-      "office_item": "devops_char",
-      "visual_tier": 4
-    },
-    {
-      "id": "qa",
-      "name": "QA-инженер",
-      "description": "Находит баги раньше, чем вы их напишете",
-      "icon": "res://themes/ai_startup/sprites/qa.png",
-      "type": "passive",
-      "base_cost": 300000,
-      "cost_multiplier": 1.3,
-      "value_per_level": 400.0,
-      "max_level": 20,
-      "category": "infra",
-      "office_item": "qa_char",
-      "visual_tier": 5
-    },
-    {
-      "id": "product_manager",
-      "name": "Продакт-менеджер",
-      "description": "Двигает фичи по Jira-доске",
-      "icon": "res://themes/ai_startup/sprites/pm.png",
-      "type": "passive",
-      "base_cost": 2000000,
-      "cost_multiplier": 1.32,
-      "value_per_level": 2000.0,
-      "max_level": 15,
-      "category": "management",
-      "office_item": "pm_char",
-      "visual_tier": 6
-    },
-    {
-      "id": "teamlead",
-      "name": "Тимлид",
-      "description": "Проводит стендапы и разблокирует команду",
-      "icon": "res://themes/ai_startup/sprites/teamlead.png",
-      "type": "passive",
-      "base_cost": 15000000,
-      "cost_multiplier": 1.35,
-      "value_per_level": 10000.0,
-      "max_level": 10,
-      "category": "management",
-      "office_item": "teamlead_char",
-      "visual_tier": 7
-    },
-    {
-      "id": "cto",
-      "name": "CTO",
-      "description": "Принимает архитектурные решения в душе",
-      "icon": "res://themes/ai_startup/sprites/cto.png",
-      "type": "passive",
-      "base_cost": 100000000,
-      "cost_multiplier": 1.4,
-      "value_per_level": 50000.0,
-      "max_level": 7,
-      "category": "management",
-      "office_item": "cto_char",
-      "visual_tier": 8
-    },
-    {
-      "id": "ai_assistant",
-      "name": "ИИ-ассистент",
-      "description": "Пишет код за вас. Пока что.",
-      "icon": "res://themes/ai_startup/sprites/ai.png",
-      "type": "passive",
-      "base_cost": 1000000000,
-      "cost_multiplier": 1.5,
-      "value_per_level": 250000.0,
-      "max_level": 5,
-      "category": "ai",
-      "office_item": "ai_robot",
-      "visual_tier": 9
-    },
-    {
-      "id": "ide",
-      "name": "Автодополнение IDE",
-      "description": "+5 к коду за клик",
-      "icon": "res://themes/ai_startup/sprites/ide.png",
-      "type": "active",
-      "base_cost": 1200,
-      "cost_multiplier": 1.2,
-      "value_per_level": 5.0,
-      "max_level": 50,
-      "category": "tools",
-      "office_item": "ide_item"
-    },
-    {
-      "id": "claude_mascot",
-      "name": "Клод (ИИ-маскот)",
-      "description": "Прямоугольный друг — раз в 5 мин кликает ×10",
-      "icon": "res://themes/ai_startup/sprites/characters/claude/pose_0.png",
-      "type": "special",
-      "base_cost": 10000,
-      "cost_multiplier": 1.0,
-      "value_per_level": 5,
-      "max_level": 1,
-      "category": "team",
-      "office_item": "claude_char",
-      "visual_tier": 2
-    }
-  ],
-  "decor_items": [
-    {
-      "id": "plant",
-      "name": "Кактус",
-      "description": "Выживает даже без полива",
-      "cost": 500,
-      "icon": "res://themes/ai_startup/sprites/plant.png",
-      "sprite": "res://themes/ai_startup/sprites/plant.png",
-      "position": {
-        "x": 0.15,
-        "y": 0.75
-      },
-      "animation": "sway"
-    },
-    {
-      "id": "whiteboard",
-      "name": "Доска с архитектурой",
-      "description": "Никто не помнит, что тут написано",
-      "cost": 5000,
-      "icon": "res://themes/ai_startup/sprites/whiteboard.png",
-      "sprite": "res://themes/ai_startup/sprites/whiteboard.png",
-      "position": {
-        "x": 0.5,
-        "y": 0.25
-      },
-      "animation": "static"
-    },
-    {
-      "id": "server_rack",
-      "name": "Серверная стойка",
-      "description": "Гудит, как кот",
-      "cost": 500000,
-      "icon": "res://themes/ai_startup/sprites/server.png",
-      "sprite": "res://themes/ai_startup/sprites/server.png",
-      "position": {
-        "x": 0.9,
-        "y": 0.65
-      },
-      "animation": "blink"
-    },
-    {
-      "id": "rolex",
-      "name": "Rolex на стене",
-      "description": "Время — деньги",
-      "cost": 100000000,
-      "icon": "res://themes/ai_startup/sprites/rolex.png",
-      "sprite": "res://themes/ai_startup/sprites/rolex.png",
-      "position": {
-        "x": 0.85,
-        "y": 0.3
-      },
-      "animation": "static"
-    },
-    {
-      "id": "tesla",
-      "name": "Tesla в окне",
-      "description": "Паркуется только на месте для инвалидов",
-      "cost": 500000000,
-      "icon": "res://themes/ai_startup/sprites/tesla.png",
-      "sprite": "res://themes/ai_startup/sprites/tesla.png",
-      "position": {
-        "x": 0.5,
-        "y": 0.4
-      },
-      "animation": "static"
-    },
-    {
-      "id": "plant_big",
-      "name": "Большой кактус",
-      "description": "Правый угол у пола",
-      "cost": 2500,
-      "icon": "res://themes/ai_startup/sprites/plant.png",
-      "sprite": "res://themes/ai_startup/sprites/plant.png",
-      "position": {
-        "x": 0.85,
-        "y": 0.75
-      },
-      "animation": "sway",
-      "z": 2
-    }
-  ],
-  "ui_texts": {
-    "offline_popup_title": "Пока вас не было...",
-    "offline_popup_text": "Ваша команда написала {amount} строк кода!",
-    "shop_title": "Улучшения",
-    "buy_button": "Купить",
-    "resource_label": "{amount} {name}",
-    "click_stat": "+{value} за клик",
-    "passive_stat": "+{value}/сек",
-    "category_tools": "Инструменты",
-    "category_team": "Команда",
-    "category_infra": "Инфра",
-    "category_management": "Менеджмент",
-    "category_ai": "ИИ"
-  },
-  "style": {
-    "bg_light": "#F5F0E8",
-    "bg_dark": "#1A1B2E",
-    "accent1": "#3D5AFE",
-    "accent2": "#00E676",
-    "accent3": "#FFD600",
-    "accent4": "#FF3D71",
-    "outline": "#000000",
-    "text_dark": "#1A1B2E",
-    "text_light": "#F5F0E8"
-  },
-  "office_layout": {
-    "junior_char": {
-      "x": 0.37,
-      "y": 0.55,
-      "scale": 1,
-      "icon": "res://themes/ai_startup/sprites/junior.png",
-      "poses": [
-        "res://themes/ai_startup/sprites/characters/junior/pose_0.png",
-        "res://themes/ai_startup/sprites/characters/junior/pose_1.png",
-        "res://themes/ai_startup/sprites/characters/junior/pose_2.png",
-        "res://themes/ai_startup/sprites/characters/junior/pose_3.png"
-      ],
-      "idle": true,
-      "pose_fps": 2.5,
-      "z": 5,
-      "room": "dev"
-    },
-    "middle_char": {
-      "x": 0.85,
-      "y": 0.5,
-      "scale": 0.85,
-      "icon": "res://themes/ai_startup/sprites/middle.png",
-      "poses": [
-        "res://themes/ai_startup/sprites/characters/middle/pose_0.png",
-        "res://themes/ai_startup/sprites/characters/middle/pose_1.png",
-        "res://themes/ai_startup/sprites/characters/middle/pose_2.png",
-        "res://themes/ai_startup/sprites/characters/middle/pose_3.png"
-      ],
-      "idle": true,
-      "pose_fps": 3.0,
-      "z": 5,
-      "room": "dev"
-    },
-    "senior_char": {
-      "x": 0.24,
-      "y": 0.45,
-      "scale": 0.85,
-      "icon": "res://themes/ai_startup/sprites/senior.png",
-      "poses": [
-        "res://themes/ai_startup/sprites/characters/senior/pose_0.png",
-        "res://themes/ai_startup/sprites/characters/senior/pose_1.png",
-        "res://themes/ai_startup/sprites/characters/senior/pose_2.png",
-        "res://themes/ai_startup/sprites/characters/senior/pose_3.png"
-      ],
-      "idle": true,
-      "pose_fps": 2.0,
-      "z": 4,
-      "room": "dev"
-    },
-    "devops_char": {
-      "x": 0.5,
-      "y": 0.45,
-      "scale": 0.8,
-      "icon": "res://themes/ai_startup/sprites/devops.png",
-      "poses": [
-        "res://themes/ai_startup/sprites/characters/devops/pose_0.png",
-        "res://themes/ai_startup/sprites/characters/devops/pose_1.png",
-        "res://themes/ai_startup/sprites/characters/devops/pose_2.png",
-        "res://themes/ai_startup/sprites/characters/devops/pose_3.png"
-      ],
-      "idle": true,
-      "pose_fps": 2.8,
-      "z": 4,
-      "room": "infra"
-    },
-    "qa_char": {
-      "x": 0.5,
-      "y": 0.4,
-      "scale": 0.8,
-      "icon": "res://themes/ai_startup/sprites/qa.png",
-      "poses": [
-        "res://themes/ai_startup/sprites/characters/qa/pose_0.png",
-        "res://themes/ai_startup/sprites/characters/qa/pose_1.png",
-        "res://themes/ai_startup/sprites/characters/qa/pose_2.png",
-        "res://themes/ai_startup/sprites/characters/qa/pose_3.png"
-      ],
-      "idle": true,
-      "pose_fps": 2.2,
-      "z": 4,
-      "room": "infra"
-    },
-    "pm_char": {
-      "x": 0.85,
-      "y": 0.45,
-      "scale": 0.8,
-      "icon": "res://themes/ai_startup/sprites/pm.png",
-      "poses": [
-        "res://themes/ai_startup/sprites/characters/pm/pose_0.png",
-        "res://themes/ai_startup/sprites/characters/pm/pose_1.png",
-        "res://themes/ai_startup/sprites/characters/pm/pose_2.png",
-        "res://themes/ai_startup/sprites/characters/pm/pose_3.png"
-      ],
-      "idle": true,
-      "pose_fps": 2.0,
-      "z": 4,
-      "room": "management"
-    },
-    "teamlead_char": {
-      "x": 0.5,
-      "y": 0.35,
-      "scale": 0.82,
-      "icon": "res://themes/ai_startup/sprites/teamlead.png",
-      "poses": [
-        "res://themes/ai_startup/sprites/characters/teamlead/pose_0.png",
-        "res://themes/ai_startup/sprites/characters/teamlead/pose_1.png",
-        "res://themes/ai_startup/sprites/characters/teamlead/pose_2.png",
-        "res://themes/ai_startup/sprites/characters/teamlead/pose_3.png"
-      ],
-      "idle": true,
-      "pose_fps": 1.8,
-      "z": 3,
-      "room": "management"
-    },
-    "cto_char": {
-      "x": 0.5,
-      "y": 0.3,
-      "scale": 0.88,
-      "icon": "res://themes/ai_startup/sprites/cto.png",
-      "poses": [
-        "res://themes/ai_startup/sprites/characters/cto/pose_0.png",
-        "res://themes/ai_startup/sprites/characters/cto/pose_1.png",
-        "res://themes/ai_startup/sprites/characters/cto/pose_2.png",
-        "res://themes/ai_startup/sprites/characters/cto/pose_3.png"
-      ],
-      "idle": true,
-      "pose_fps": 1.5,
-      "z": 3,
-      "room": "management"
-    },
-    "ai_robot": {
-      "x": 0.18,
-      "y": 0.7,
-      "scale": 0.7,
-      "icon": "res://themes/ai_startup/sprites/ai.png",
-      "poses": [
-        "res://themes/ai_startup/sprites/characters/ai/pose_0.png",
-        "res://themes/ai_startup/sprites/characters/ai/pose_1.png",
-        "res://themes/ai_startup/sprites/characters/ai/pose_2.png",
-        "res://themes/ai_startup/sprites/characters/ai/pose_3.png"
-      ],
-      "idle": true,
-      "pose_fps": 3.5,
-      "roam": true,
-      "z": 6,
-      "room": "infra"
-    },
-    "keyboard_item": {
-      "x": 0.5,
-      "y": 0.58,
-      "scale": 0.45,
-      "icon": "res://themes/ai_startup/sprites/keyboard.png",
-      "z": 2,
-      "room": "dev"
-    },
-    "coffee_item": {
-      "x": 0.26,
-      "y": 0.56,
-      "scale": 0.55,
-      "icon": "res://themes/ai_startup/sprites/coffee.png",
-      "z": 2,
-      "room": "dev"
-    },
-    "ide_item": {
-      "x": 0.72,
-      "y": 0.52,
-      "scale": 0.45,
-      "icon": "res://themes/ai_startup/sprites/ide.png",
-      "z": 2,
-      "room": "dev"
-    },
-    "claude_char": {
-      "x": 0.62,
-      "y": 0.55,
-      "scale": 0.85,
-      "icon": "res://themes/ai_startup/sprites/characters/claude/pose_0.png",
-      "poses": [
-        "res://themes/ai_startup/sprites/characters/claude/pose_0.png",
-        "res://themes/ai_startup/sprites/characters/claude/pose_1.png",
-        "res://themes/ai_startup/sprites/characters/claude/pose_2.png",
-        "res://themes/ai_startup/sprites/characters/claude/pose_3.png"
-      ],
-      "idle": true,
-      "pose_fps": 2.8,
-      "z": 5,
-      "room": "dev"
-    }
-  },
-  "backgrounds": {
-    "garage": "res://themes/ai_startup/backgrounds/bg_garage.png",
-    "coworking": "res://themes/ai_startup/backgrounds/bg_coworking.png",
-    "office": "res://themes/ai_startup/backgrounds/bg_office.png",
-    "skyscraper": "res://themes/ai_startup/backgrounds/bg_skyscraper.png"
-  },
-  "rooms": [
-    {
-      "id": "dev",
-      "name": "Разработка",
-      "background": "res://themes/ai_startup/backgrounds/bg_garage.png",
-      "unlock_condition": {
-        "type": "always"
-      },
-      "slots": []
-    },
-    {
-      "id": "infra",
-      "name": "Инфра и QA",
-      "background": "res://themes/ai_startup/backgrounds/bg_coworking.png",
-      "unlock_condition": {
-        "type": "upgrade_owned",
-        "upgrade_id": "devops"
-      },
-      "slots": []
-    },
-    {
-      "id": "management",
-      "name": "Менеджмент",
-      "background": "res://themes/ai_startup/backgrounds/bg_office.png",
-      "unlock_condition": {
-        "type": "upgrade_owned",
-        "upgrade_id": "product_manager"
-      },
-      "slots": []
-    }
-  ],
-  "ideas": [
-    {
-      "id": "idea_refactor",
-      "name": "Рефакторинг",
-      "description": "×2 к клику на 5 мин",
-      "cost": 50000,
-      "risk": "none",
-      "effect": {
-        "type": "temp",
-        "stat": "click_value",
-        "multiplier": 2.0,
-        "duration_seconds": 300
-      }
-    },
-    {
-      "id": "idea_hype",
-      "name": "Хайп-тренинг",
-      "description": "70% ×3 / 30% ×0.5 автодоход 10 мин",
-      "cost": 100000,
-      "risk": "medium",
-      "effect": {
-        "type": "random",
-        "outcomes": [
-          {
-            "chance": 0.7,
-            "stat": "auto_income",
-            "multiplier": 3.0,
-            "duration_seconds": 600
-          },
-          {
-            "chance": 0.3,
-            "stat": "auto_income",
-            "multiplier": 0.5,
-            "duration_seconds": 600
-          }
-        ]
-      }
-    },
-    {
-      "id": "idea_pivot",
-      "name": "Пивот стартапа",
-      "description": "40% ×10 / 60% ×0.3 автодоход 30 мин",
-      "cost": 1000000,
-      "risk": "high",
-      "effect": {
-        "type": "random",
-        "outcomes": [
-          {
-            "chance": 0.4,
-            "stat": "auto_income",
-            "multiplier": 10.0,
-            "duration_seconds": 1800
-          },
-          {
-            "chance": 0.6,
-            "stat": "auto_income",
-            "multiplier": 0.3,
-            "duration_seconds": 1800
-          }
-        ]
-      }
-    }
-  ],
-  "projects": [
-    {
-      "id": "proj_landing",
-      "name": "Лендинг для кофейни",
-      "description": "Много правок от заказчика",
-      "required_code": 5000,
-      "reward": 25000,
-      "client": "Кофейня «Бодрое утро»",
-      "difficulty": 1
-    },
-    {
-      "id": "proj_mobile",
-      "name": "Приложение доставки",
-      "description": "С дедлайном и багами",
-      "required_code": 500000,
-      "reward": 5000000,
-      "client": "StartupX",
-      "difficulty": 3
-    },
-    {
-      "id": "proj_ai",
-      "name": "ИИ-платформа",
-      "description": "Проект мечты",
-      "required_code": 100000000,
-      "reward": 2000000000,
-      "bonus_stocks": 10,
-      "client": "BigCorp",
-      "difficulty": 5
-    }
-  ],
-  "market_stocks": [
-    {
-      "ticker": "NVDA",
-      "name": "N-Vidia Systems",
-      "base_price": 500000,
-      "volatility": 0.15,
-      "trend": 0.01,
-      "color": "#76B900"
-    },
-    {
-      "ticker": "ANTH",
-      "name": "Anthropic AI",
-      "base_price": 200000,
-      "volatility": 0.1,
-      "trend": 0.02,
-      "color": "#D4A373"
-    },
-    {
-      "ticker": "OPEN",
-      "name": "OpenAI Labs",
-      "base_price": 150000,
-      "volatility": 0.15,
-      "trend": 0.02,
-      "color": "#10A37F"
-    },
-    {
-      "ticker": "GOOG",
-      "name": "Googol Inc.",
-      "base_price": 800000,
-      "volatility": 0.05,
-      "trend": 0.005,
-      "color": "#4285F4"
-    },
-    {
-      "ticker": "APPL",
-      "name": "Apple Core",
-      "base_price": 1000000,
-      "volatility": 0.05,
-      "trend": 0.005,
-      "color": "#A2AAAD"
-    },
-    {
-      "ticker": "TSLA",
-      "name": "Tessla Motors",
-      "base_price": 300000,
-      "volatility": 0.2,
-      "trend": 0.0,
-      "color": "#CC0000"
-    },
-    {
-      "ticker": "META",
-      "name": "MetaVerse Corp",
-      "base_price": 400000,
-      "volatility": 0.1,
-      "trend": 0.01,
-      "color": "#0668E1"
-    },
-    {
-      "ticker": "MSFT",
-      "name": "MicroSoftworks",
-      "base_price": 700000,
-      "volatility": 0.05,
-      "trend": 0.008,
-      "color": "#00A4EF"
-    },
-    {
-      "ticker": "AMZN",
-      "name": "Amazonia",
-      "base_price": 900000,
-      "volatility": 0.1,
-      "trend": 0.01,
-      "color": "#FF9900"
-    },
-    {
-      "ticker": "BRK",
-      "name": "Berkshire Hath",
-      "base_price": 2000000,
-      "volatility": 0.03,
-      "trend": 0.003,
-      "color": "#2C3E50"
-    }
-  ],
-  "achievements": [
-    {
-      "id": "ach_1m",
-      "name": "Первый миллион",
-      "threshold": 1000000,
-      "wall_position": {
-        "x": 0.18,
-        "y": 0.28
-      },
-      "reward_text": "🥉 Первый миллион",
-      "sprite": "res://themes/ai_startup/sprites/achievements/bronze_cert.png"
-    },
-    {
-      "id": "ach_100m",
-      "name": "Сотня миллионов",
-      "threshold": 100000000,
-      "wall_position": {
-        "x": 0.32,
-        "y": 0.27
-      },
-      "reward_text": "🥈 Сотня миллионов",
-      "sprite": "res://themes/ai_startup/sprites/achievements/silver_cert.png"
-    },
-    {
-      "id": "ach_1b",
-      "name": "Миллиардер",
-      "threshold": 1000000000,
-      "wall_position": {
-        "x": 0.46,
-        "y": 0.28
-      },
-      "reward_text": "🥇 Миллиардер",
-      "sprite": "res://themes/ai_startup/sprites/achievements/gold_cert.png"
-    },
-    {
-      "id": "ach_100b",
-      "name": "Дека-миллиардер",
-      "threshold": 100000000000,
-      "wall_position": {
-        "x": 0.6,
-        "y": 0.27
-      },
-      "reward_text": "💎 Дека-миллиардер",
-      "sprite": "res://themes/ai_startup/sprites/achievements/diamond_cert.png"
-    },
-    {
-      "id": "ach_1t",
-      "name": "Триллионер",
-      "threshold": 1000000000000,
-      "wall_position": {
-        "x": 0.74,
-        "y": 0.28
-      },
-      "reward_text": "👑 Триллионер",
-      "sprite": "res://themes/ai_startup/sprites/achievements/royal_cert.png"
-    }
-  ],
-  "xp_icon": "res://themes/ai_startup/sprites/ui/xp_icon.png"
+	"achievements": [
+		{
+			"id": "ach_1m",
+			"name": "Первый миллион",
+			"reward_text": "🥉 Первый миллион",
+			"scale": 0.9,
+			"sprite": "res://themes/ai_startup/sprites/achievements/bronze_cert.png",
+			"threshold": 1000000.0,
+			"wall_position": {
+				"x": 0.187692303127713,
+				"y": 0.32648651599884
+			}
+		},
+		{
+			"id": "ach_100m",
+			"name": "Сотня миллионов",
+			"reward_text": "🥈 Сотня миллионов",
+			"sprite": "res://themes/ai_startup/sprites/achievements/silver_cert.png",
+			"threshold": 100000000.0,
+			"wall_position": {
+				"x": 0.32,
+				"y": 0.27
+			}
+		},
+		{
+			"id": "ach_1b",
+			"name": "Миллиардер",
+			"reward_text": "🥇 Миллиардер",
+			"sprite": "res://themes/ai_startup/sprites/achievements/gold_cert.png",
+			"threshold": 1000000000.0,
+			"wall_position": {
+				"x": 0.46,
+				"y": 0.28
+			}
+		},
+		{
+			"id": "ach_100b",
+			"name": "Дека-миллиардер",
+			"reward_text": "💎 Дека-миллиардер",
+			"sprite": "res://themes/ai_startup/sprites/achievements/diamond_cert.png",
+			"threshold": 100000000000.0,
+			"wall_position": {
+				"x": 0.6,
+				"y": 0.27
+			}
+		},
+		{
+			"id": "ach_1t",
+			"name": "Триллионер",
+			"reward_text": "👑 Триллионер",
+			"sprite": "res://themes/ai_startup/sprites/achievements/royal_cert.png",
+			"threshold": 1000000000000.0,
+			"wall_position": {
+				"x": 0.74,
+				"y": 0.28
+			}
+		}
+	],
+	"backgrounds": {
+		"coworking": "res://themes/ai_startup/backgrounds/bg_coworking.png",
+		"garage": "res://themes/ai_startup/backgrounds/bg_garage.png",
+		"office": "res://themes/ai_startup/backgrounds/bg_office.png",
+		"skyscraper": "res://themes/ai_startup/backgrounds/bg_skyscraper.png"
+	},
+	"click_button": {
+		"base_value": 1.0,
+		"icon": "res://themes/ai_startup/sprites/laptop.png",
+		"sound": "",
+		"text": "Написать код"
+	},
+	"decor_items": [
+		{
+			"animation": "sway",
+			"cost": 500.0,
+			"description": "Выживает даже без полива",
+			"icon": "res://themes/ai_startup/sprites/plant.png",
+			"id": "plant",
+			"name": "Кактус",
+			"position": {
+				"x": 0.15,
+				"y": 0.75
+			},
+			"scale": 1.0,
+			"sprite": "res://themes/ai_startup/sprites/plant.png"
+		},
+		{
+			"animation": "static",
+			"cost": 5000.0,
+			"description": "Никто не помнит, что тут написано",
+			"icon": "res://themes/ai_startup/sprites/whiteboard.png",
+			"id": "whiteboard",
+			"name": "Доска с архитектурой",
+			"position": {
+				"x": 0.5,
+				"y": 0.25
+			},
+			"scale": 1.0,
+			"sprite": "res://themes/ai_startup/sprites/whiteboard.png"
+		},
+		{
+			"animation": "blink",
+			"cost": 500000.0,
+			"description": "Гудит, как кот",
+			"icon": "res://themes/ai_startup/sprites/server.png",
+			"id": "server_rack",
+			"name": "Серверная стойка",
+			"position": {
+				"x": 0.861182996961806,
+				"y": 0.633368015289307
+			},
+			"scale": 1.0,
+			"sprite": "res://themes/ai_startup/sprites/server.png"
+		},
+		{
+			"animation": "static",
+			"cost": 100000000.0,
+			"description": "Время — деньги",
+			"icon": "res://themes/ai_startup/sprites/rolex.png",
+			"id": "rolex",
+			"name": "Rolex на стене",
+			"position": {
+				"x": 0.942421468098958,
+				"y": 0.284407472610474
+			},
+			"scale": 1.0,
+			"sprite": "res://themes/ai_startup/sprites/rolex.png"
+		},
+		{
+			"animation": "static",
+			"cost": 500000000.0,
+			"description": "Паркуется только на месте для инвалидов",
+			"icon": "res://themes/ai_startup/sprites/tesla.png",
+			"id": "tesla",
+			"name": "Tesla в окне",
+			"position": {
+				"x": 0.5,
+				"y": 0.4
+			},
+			"scale": 1.0,
+			"sprite": "res://themes/ai_startup/sprites/tesla.png"
+		},
+		{
+			"animation": "sway",
+			"cost": 2500.0,
+			"description": "Правый угол у пола",
+			"icon": "res://themes/ai_startup/sprites/plant.png",
+			"id": "plant_big",
+			"name": "Большой кактус",
+			"position": {
+				"x": 0.0607207404242622,
+				"y": 0.793659210205078
+			},
+			"scale": 1.0,
+			"sprite": "res://themes/ai_startup/sprites/plant.png",
+			"z": 2.0
+		}
+	],
+	"ideas": [
+		{
+			"cost": 50000.0,
+			"description": "×2 к клику на 5 мин",
+			"effect": {
+				"duration_seconds": 300.0,
+				"multiplier": 2.0,
+				"stat": "click_value",
+				"type": "temp"
+			},
+			"id": "idea_refactor",
+			"name": "Рефакторинг",
+			"risk": "none"
+		},
+		{
+			"cost": 100000.0,
+			"description": "70% ×3 / 30% ×0.5 автодоход 10 мин",
+			"effect": {
+				"outcomes": [
+					{
+						"chance": 0.7,
+						"duration_seconds": 600.0,
+						"multiplier": 3.0,
+						"stat": "auto_income"
+					},
+					{
+						"chance": 0.3,
+						"duration_seconds": 600.0,
+						"multiplier": 0.5,
+						"stat": "auto_income"
+					}
+				],
+				"type": "random"
+			},
+			"id": "idea_hype",
+			"name": "Хайп-тренинг",
+			"risk": "medium"
+		},
+		{
+			"cost": 1000000.0,
+			"description": "40% ×10 / 60% ×0.3 автодоход 30 мин",
+			"effect": {
+				"outcomes": [
+					{
+						"chance": 0.4,
+						"duration_seconds": 1800.0,
+						"multiplier": 10.0,
+						"stat": "auto_income"
+					},
+					{
+						"chance": 0.6,
+						"duration_seconds": 1800.0,
+						"multiplier": 0.3,
+						"stat": "auto_income"
+					}
+				],
+				"type": "random"
+			},
+			"id": "idea_pivot",
+			"name": "Пивот стартапа",
+			"risk": "high"
+		}
+	],
+	"market_stocks": [
+		{
+			"base_price": 500000.0,
+			"color": "#76B900",
+			"name": "N-Vidia Systems",
+			"ticker": "NVDA",
+			"trend": 0.01,
+			"volatility": 0.15
+		},
+		{
+			"base_price": 200000.0,
+			"color": "#D4A373",
+			"name": "Anthropic AI",
+			"ticker": "ANTH",
+			"trend": 0.02,
+			"volatility": 0.1
+		},
+		{
+			"base_price": 150000.0,
+			"color": "#10A37F",
+			"name": "OpenAI Labs",
+			"ticker": "OPEN",
+			"trend": 0.02,
+			"volatility": 0.15
+		},
+		{
+			"base_price": 800000.0,
+			"color": "#4285F4",
+			"name": "Googol Inc.",
+			"ticker": "GOOG",
+			"trend": 0.005,
+			"volatility": 0.05
+		},
+		{
+			"base_price": 1000000.0,
+			"color": "#A2AAAD",
+			"name": "Apple Core",
+			"ticker": "APPL",
+			"trend": 0.005,
+			"volatility": 0.05
+		},
+		{
+			"base_price": 300000.0,
+			"color": "#CC0000",
+			"name": "Tessla Motors",
+			"ticker": "TSLA",
+			"trend": 0.0,
+			"volatility": 0.2
+		},
+		{
+			"base_price": 400000.0,
+			"color": "#0668E1",
+			"name": "MetaVerse Corp",
+			"ticker": "META",
+			"trend": 0.01,
+			"volatility": 0.1
+		},
+		{
+			"base_price": 700000.0,
+			"color": "#00A4EF",
+			"name": "MicroSoftworks",
+			"ticker": "MSFT",
+			"trend": 0.008,
+			"volatility": 0.05
+		},
+		{
+			"base_price": 900000.0,
+			"color": "#FF9900",
+			"name": "Amazonia",
+			"ticker": "AMZN",
+			"trend": 0.01,
+			"volatility": 0.1
+		},
+		{
+			"base_price": 2000000.0,
+			"color": "#2C3E50",
+			"name": "Berkshire Hath",
+			"ticker": "BRK",
+			"trend": 0.003,
+			"volatility": 0.03
+		}
+	],
+	"office_layout": {
+		"ach_1m": {
+			"scale": 0.9,
+			"x": 0.187692303127713,
+			"y": 0.32648651599884
+		},
+		"ai_robot": {
+			"icon": "res://themes/ai_startup/sprites/ai.png",
+			"idle": true,
+			"pose_fps": 3.5,
+			"poses": [
+				"res://themes/ai_startup/sprites/characters/ai/pose_0.png",
+				"res://themes/ai_startup/sprites/characters/ai/pose_1.png",
+				"res://themes/ai_startup/sprites/characters/ai/pose_2.png",
+				"res://themes/ai_startup/sprites/characters/ai/pose_3.png"
+			],
+			"roam": true,
+			"room": "infra",
+			"scale": 2.5,
+			"x": 0.429486931694878,
+			"y": 0.680253458023071,
+			"z": 6.0
+		},
+		"claude_char": {
+			"icon": "res://themes/ai_startup/sprites/characters/claude/pose_0.png",
+			"idle": true,
+			"pose_fps": 2.8,
+			"poses": [
+				"res://themes/ai_startup/sprites/characters/claude/pose_0.png",
+				"res://themes/ai_startup/sprites/characters/claude/pose_1.png",
+				"res://themes/ai_startup/sprites/characters/claude/pose_2.png",
+				"res://themes/ai_startup/sprites/characters/claude/pose_3.png"
+			],
+			"room": "dev",
+			"scale": 2.5,
+			"x": 0.749537828233507,
+			"y": 0.727546882629394,
+			"z": 5.0
+		},
+		"coffee_item": {
+			"icon": "res://themes/ai_startup/sprites/coffee.png",
+			"room": "dev",
+			"scale": 0.55,
+			"x": 0.26,
+			"y": 0.56,
+			"z": 2.0
+		},
+		"cto_char": {
+			"icon": "res://themes/ai_startup/sprites/cto.png",
+			"idle": true,
+			"pose_fps": 1.5,
+			"poses": [
+				"res://themes/ai_startup/sprites/characters/cto/pose_0.png",
+				"res://themes/ai_startup/sprites/characters/cto/pose_1.png",
+				"res://themes/ai_startup/sprites/characters/cto/pose_2.png",
+				"res://themes/ai_startup/sprites/characters/cto/pose_3.png"
+			],
+			"room": "management",
+			"scale": 2.35,
+			"x": 0.45525631374783,
+			"y": 0.405658769607544,
+			"z": 3.0
+		},
+		"devops_char": {
+			"icon": "res://themes/ai_startup/sprites/devops.png",
+			"idle": true,
+			"pose_fps": 2.8,
+			"poses": [
+				"res://themes/ai_startup/sprites/characters/devops/pose_0.png",
+				"res://themes/ai_startup/sprites/characters/devops/pose_1.png",
+				"res://themes/ai_startup/sprites/characters/devops/pose_2.png",
+				"res://themes/ai_startup/sprites/characters/devops/pose_3.png"
+			],
+			"room": "infra",
+			"scale": 2.2,
+			"x": 0.68424563937717,
+			"y": 0.426923084259033,
+			"z": 4.0
+		},
+		"ide_item": {
+			"icon": "res://themes/ai_startup/sprites/ide.png",
+			"room": "dev",
+			"scale": 0.45,
+			"x": 0.77000003390842,
+			"y": 0.548918914794922,
+			"z": 2.0
+		},
+		"junior_char": {
+			"icon": "res://themes/ai_startup/sprites/junior.png",
+			"idle": true,
+			"pose_fps": 2.5,
+			"poses": [
+				"res://themes/ai_startup/sprites/characters/junior/pose_0.png",
+				"res://themes/ai_startup/sprites/characters/junior/pose_1.png",
+				"res://themes/ai_startup/sprites/characters/junior/pose_2.png",
+				"res://themes/ai_startup/sprites/characters/junior/pose_3.png"
+			],
+			"room": "dev",
+			"scale": 2.5,
+			"x": 0.472036700778537,
+			"y": 0.518295240402222,
+			"z": 5.0
+		},
+		"keyboard_item": {
+			"icon": "res://themes/ai_startup/sprites/keyboard.png",
+			"room": "dev",
+			"scale": 0.45,
+			"x": 0.5,
+			"y": 0.58,
+			"z": 2.0
+		},
+		"middle_char": {
+			"icon": "res://themes/ai_startup/sprites/middle.png",
+			"idle": true,
+			"pose_fps": 3.0,
+			"poses": [
+				"res://themes/ai_startup/sprites/characters/middle/pose_0.png",
+				"res://themes/ai_startup/sprites/characters/middle/pose_1.png",
+				"res://themes/ai_startup/sprites/characters/middle/pose_2.png",
+				"res://themes/ai_startup/sprites/characters/middle/pose_3.png"
+			],
+			"room": "dev",
+			"scale": 2.25,
+			"x": 0.851410251193576,
+			"y": 0.440253400802612,
+			"z": 5.0
+		},
+		"pm_char": {
+			"icon": "res://themes/ai_startup/sprites/pm.png",
+			"idle": true,
+			"pose_fps": 2.0,
+			"poses": [
+				"res://themes/ai_startup/sprites/characters/pm/pose_0.png",
+				"res://themes/ai_startup/sprites/characters/pm/pose_1.png",
+				"res://themes/ai_startup/sprites/characters/pm/pose_2.png",
+				"res://themes/ai_startup/sprites/characters/pm/pose_3.png"
+			],
+			"room": "management",
+			"scale": 2.35,
+			"x": 0.689871724446615,
+			"y": 0.458361482620239,
+			"z": 4.0
+		},
+		"qa_char": {
+			"icon": "res://themes/ai_startup/sprites/qa.png",
+			"idle": true,
+			"pose_fps": 2.2,
+			"poses": [
+				"res://themes/ai_startup/sprites/characters/qa/pose_0.png",
+				"res://themes/ai_startup/sprites/characters/qa/pose_1.png",
+				"res://themes/ai_startup/sprites/characters/qa/pose_2.png",
+				"res://themes/ai_startup/sprites/characters/qa/pose_3.png"
+			],
+			"room": "infra",
+			"scale": 2.3,
+			"x": 0.49179450141059,
+			"y": 0.493766975402832,
+			"z": 4.0
+		},
+		"senior_char": {
+			"icon": "res://themes/ai_startup/sprites/senior.png",
+			"idle": true,
+			"pose_fps": 2.0,
+			"poses": [
+				"res://themes/ai_startup/sprites/characters/senior/pose_0.png",
+				"res://themes/ai_startup/sprites/characters/senior/pose_1.png",
+				"res://themes/ai_startup/sprites/characters/senior/pose_2.png",
+				"res://themes/ai_startup/sprites/characters/senior/pose_3.png"
+			],
+			"room": "dev",
+			"scale": 1.6,
+			"x": 0.232307709587945,
+			"y": 0.431621646881103,
+			"z": 4.0
+		},
+		"teamlead_char": {
+			"icon": "res://themes/ai_startup/sprites/teamlead.png",
+			"idle": true,
+			"pose_fps": 1.8,
+			"poses": [
+				"res://themes/ai_startup/sprites/characters/teamlead/pose_0.png",
+				"res://themes/ai_startup/sprites/characters/teamlead/pose_1.png",
+				"res://themes/ai_startup/sprites/characters/teamlead/pose_2.png",
+				"res://themes/ai_startup/sprites/characters/teamlead/pose_3.png"
+			],
+			"room": "management",
+			"scale": 0.82,
+			"x": 0.5,
+			"y": 0.35,
+			"z": 3.0
+		}
+	},
+	"projects": [
+		{
+			"client": "Кофейня «Бодрое утро»",
+			"description": "Много правок от заказчика",
+			"difficulty": 1.0,
+			"id": "proj_landing",
+			"name": "Лендинг для кофейни",
+			"required_code": 5000.0,
+			"reward": 25000.0
+		},
+		{
+			"client": "StartupX",
+			"description": "С дедлайном и багами",
+			"difficulty": 3.0,
+			"id": "proj_mobile",
+			"name": "Приложение доставки",
+			"required_code": 500000.0,
+			"reward": 5000000.0
+		},
+		{
+			"bonus_stocks": 10.0,
+			"client": "BigCorp",
+			"description": "Проект мечты",
+			"difficulty": 5.0,
+			"id": "proj_ai",
+			"name": "ИИ-платформа",
+			"required_code": 100000000.0,
+			"reward": 2000000000.0
+		}
+	],
+	"resource_icon": "res://themes/ai_startup/sprites/code_icon.png",
+	"resource_name": "Код",
+	"rooms": [
+		{
+			"background": "res://themes/ai_startup/backgrounds/bg_garage.png",
+			"decor_items": [
+				{
+					"animation": "sway",
+					"cost": 500.0,
+					"description": "Выживает даже без полива",
+					"icon": "res://themes/ai_startup/sprites/plant.png",
+					"id": "plant",
+					"name": "Кактус",
+					"position": {
+						"x": 0.180769178602431,
+						"y": 0.774864864349365
+					},
+					"scale": 1.0,
+					"sprite": "res://themes/ai_startup/sprites/plant.png",
+					"z": 1.0
+				},
+				{
+					"animation": "static",
+					"cost": 5000.0,
+					"description": "Никто не помнит, что тут написано",
+					"icon": "res://themes/ai_startup/sprites/whiteboard.png",
+					"id": "whiteboard",
+					"name": "Доска с архитектурой",
+					"position": {
+						"x": 0.28,
+						"y": 0.62
+					},
+					"scale": 1.0,
+					"sprite": "res://themes/ai_startup/sprites/whiteboard.png",
+					"z": 2.0
+				},
+				{
+					"animation": "sway",
+					"cost": 2500.0,
+					"description": "Правый угол у пола",
+					"icon": "res://themes/ai_startup/sprites/plant.png",
+					"id": "plant_big",
+					"name": "Большой кактус",
+					"position": {
+						"x": 0.0607207404242622,
+						"y": 0.774199771881104
+					},
+					"scale": 1.0,
+					"sprite": "res://themes/ai_startup/sprites/plant.png",
+					"z": 3.0
+				}
+			],
+			"id": "dev",
+			"name": "Разработка",
+			"slots": [],
+			"unlock_condition": {
+				"type": "always"
+			}
+		},
+		{
+			"background": "res://themes/ai_startup/backgrounds/bg_coworking.png",
+			"decor_items": [
+				{
+					"animation": "blink",
+					"cost": 500000.0,
+					"description": "Гудит, как кот",
+					"icon": "res://themes/ai_startup/sprites/server.png",
+					"id": "server_rack",
+					"name": "Серверная стойка",
+					"position": {
+						"x": 0.12,
+						"y": 0.7
+					},
+					"scale": 1.0,
+					"sprite": "res://themes/ai_startup/sprites/server.png",
+					"z": 1.0
+				},
+				{
+					"animation": "sway",
+					"cost": 500.0,
+					"description": "Выживает даже без полива",
+					"icon": "res://themes/ai_startup/sprites/plant.png",
+					"id": "plant",
+					"name": "Кактус",
+					"position": {
+						"x": 0.28,
+						"y": 0.55
+					},
+					"scale": 1.0,
+					"sprite": "res://themes/ai_startup/sprites/plant.png",
+					"z": 2.0
+				},
+				{
+					"animation": "static",
+					"cost": 5000.0,
+					"description": "Никто не помнит, что тут написано",
+					"icon": "res://themes/ai_startup/sprites/whiteboard.png",
+					"id": "whiteboard",
+					"name": "Доска с архитектурой",
+					"position": {
+						"x": 0.5,
+						"y": 0.42
+					},
+					"scale": 1.0,
+					"sprite": "res://themes/ai_startup/sprites/whiteboard.png",
+					"z": 3.0
+				}
+			],
+			"id": "infra",
+			"name": "Инфра и QA",
+			"slots": [],
+			"unlock_condition": {
+				"type": "upgrade_owned",
+				"upgrade_id": "devops"
+			}
+		},
+		{
+			"background": "res://themes/ai_startup/backgrounds/bg_office.png",
+			"decor_items": [
+				{
+					"animation": "static",
+					"cost": 100000000.0,
+					"description": "Время — деньги",
+					"icon": "res://themes/ai_startup/sprites/rolex.png",
+					"id": "rolex",
+					"name": "Rolex на стене",
+					"position": {
+						"x": 0.12,
+						"y": 0.75
+					},
+					"scale": 1.0,
+					"sprite": "res://themes/ai_startup/sprites/rolex.png",
+					"z": 1.0
+				},
+				{
+					"animation": "static",
+					"cost": 500000000.0,
+					"description": "Паркуется только на месте для инвалидов",
+					"icon": "res://themes/ai_startup/sprites/tesla.png",
+					"id": "tesla",
+					"name": "Tesla в окне",
+					"position": {
+						"x": 0.28,
+						"y": 0.52
+					},
+					"scale": 1.0,
+					"sprite": "res://themes/ai_startup/sprites/tesla.png",
+					"z": 2.0
+				},
+				{
+					"animation": "sway",
+					"cost": 2500.0,
+					"description": "Правый угол у пола",
+					"icon": "res://themes/ai_startup/sprites/plant.png",
+					"id": "plant_big",
+					"name": "Большой кактус",
+					"position": {
+						"x": 0.5,
+						"y": 0.36
+					},
+					"scale": 1.0,
+					"sprite": "res://themes/ai_startup/sprites/plant.png",
+					"z": 3.0
+				},
+				{
+					"animation": "static",
+					"cost": 5000.0,
+					"description": "Никто не помнит, что тут написано",
+					"icon": "res://themes/ai_startup/sprites/whiteboard.png",
+					"id": "whiteboard",
+					"name": "Доска с архитектурой",
+					"position": {
+						"x": 0.72,
+						"y": 0.62
+					},
+					"scale": 1.0,
+					"sprite": "res://themes/ai_startup/sprites/whiteboard.png",
+					"z": 4.0
+				}
+			],
+			"id": "management",
+			"name": "Менеджмент",
+			"slots": [],
+			"unlock_condition": {
+				"type": "upgrade_owned",
+				"upgrade_id": "product_manager"
+			}
+		}
+	],
+	"style": {
+		"accent1": "#3D5AFE",
+		"accent2": "#00E676",
+		"accent3": "#FFD600",
+		"accent4": "#FF3D71",
+		"bg_dark": "#1A1B2E",
+		"bg_light": "#F5F0E8",
+		"outline": "#000000",
+		"text_dark": "#1A1B2E",
+		"text_light": "#F5F0E8"
+	},
+	"theme_name": "AI Startup Simulator",
+	"ui_texts": {
+		"buy_button": "Купить",
+		"category_ai": "ИИ",
+		"category_infra": "Инфра",
+		"category_management": "Менеджмент",
+		"category_team": "Команда",
+		"category_tools": "Инструменты",
+		"click_stat": "+{value} за клик",
+		"offline_popup_text": "Ваша команда написала {amount} строк кода!",
+		"offline_popup_title": "Пока вас не было...",
+		"passive_stat": "+{value}/сек",
+		"resource_label": "{amount} {name}",
+		"shop_title": "Улучшения"
+	},
+	"upgrades": [
+		{
+			"base_cost": 10.0,
+			"category": "tools",
+			"cost_multiplier": 1.15,
+			"description": "Свайпы по клавишам звучат как музыка",
+			"icon": "res://themes/ai_startup/sprites/keyboard.png",
+			"id": "keyboard",
+			"max_level": 100.0,
+			"name": "Мех. клавиатура",
+			"office_item": "keyboard_item",
+			"type": "active",
+			"value_per_level": 1.0
+		},
+		{
+			"base_cost": 250.0,
+			"category": "tools",
+			"cost_multiplier": 1.18,
+			"description": "+2 к коду за клик",
+			"icon": "res://themes/ai_startup/sprites/coffee.png",
+			"id": "coffee_machine",
+			"max_level": 50.0,
+			"name": "Кофемашина",
+			"office_item": "coffee_item",
+			"type": "active",
+			"value_per_level": 2.0
+		},
+		{
+			"base_cost": 50.0,
+			"category": "team",
+			"cost_multiplier": 1.2,
+			"description": "Гуглит всё на StackOverflow",
+			"icon": "res://themes/ai_startup/sprites/junior.png",
+			"id": "junior",
+			"max_level": 50.0,
+			"name": "Джун-разработчик",
+			"office_item": "junior_char",
+			"type": "passive",
+			"value_per_level": 0.5,
+			"visual_tier": 1.0
+		},
+		{
+			"base_cost": 600.0,
+			"category": "team",
+			"cost_multiplier": 1.22,
+			"description": "Пишет код, который не стыдно показать",
+			"icon": "res://themes/ai_startup/sprites/middle.png",
+			"id": "middle",
+			"max_level": 40.0,
+			"name": "Мидл-разработчик",
+			"office_item": "middle_char",
+			"type": "passive",
+			"value_per_level": 3.0,
+			"visual_tier": 2.0
+		},
+		{
+			"base_cost": 8000.0,
+			"category": "team",
+			"cost_multiplier": 1.25,
+			"description": "Отказался от встреч, пишет код в наушниках",
+			"icon": "res://themes/ai_startup/sprites/senior.png",
+			"id": "senior",
+			"max_level": 30.0,
+			"name": "Сеньор-разработчик",
+			"office_item": "senior_char",
+			"type": "passive",
+			"value_per_level": 15.0,
+			"visual_tier": 3.0
+		},
+		{
+			"base_cost": 50000.0,
+			"category": "infra",
+			"cost_multiplier": 1.28,
+			"description": "Деплоит в пятницу. Бесстрашный.",
+			"icon": "res://themes/ai_startup/sprites/devops.png",
+			"id": "devops",
+			"max_level": 25.0,
+			"name": "DevOps-инженер",
+			"office_item": "devops_char",
+			"type": "passive",
+			"value_per_level": 80.0,
+			"visual_tier": 4.0
+		},
+		{
+			"base_cost": 300000.0,
+			"category": "infra",
+			"cost_multiplier": 1.3,
+			"description": "Находит баги раньше, чем вы их напишете",
+			"icon": "res://themes/ai_startup/sprites/qa.png",
+			"id": "qa",
+			"max_level": 20.0,
+			"name": "QA-инженер",
+			"office_item": "qa_char",
+			"type": "passive",
+			"value_per_level": 400.0,
+			"visual_tier": 5.0
+		},
+		{
+			"base_cost": 2000000.0,
+			"category": "management",
+			"cost_multiplier": 1.32,
+			"description": "Двигает фичи по Jira-доске",
+			"icon": "res://themes/ai_startup/sprites/pm.png",
+			"id": "product_manager",
+			"max_level": 15.0,
+			"name": "Продакт-менеджер",
+			"office_item": "pm_char",
+			"type": "passive",
+			"value_per_level": 2000.0,
+			"visual_tier": 6.0
+		},
+		{
+			"base_cost": 15000000.0,
+			"category": "management",
+			"cost_multiplier": 1.35,
+			"description": "Проводит стендапы и разблокирует команду",
+			"icon": "res://themes/ai_startup/sprites/teamlead.png",
+			"id": "teamlead",
+			"max_level": 10.0,
+			"name": "Тимлид",
+			"office_item": "teamlead_char",
+			"type": "passive",
+			"value_per_level": 10000.0,
+			"visual_tier": 7.0
+		},
+		{
+			"base_cost": 100000000.0,
+			"category": "management",
+			"cost_multiplier": 1.4,
+			"description": "Принимает архитектурные решения в душе",
+			"icon": "res://themes/ai_startup/sprites/cto.png",
+			"id": "cto",
+			"max_level": 7.0,
+			"name": "CTO",
+			"office_item": "cto_char",
+			"type": "passive",
+			"value_per_level": 50000.0,
+			"visual_tier": 8.0
+		},
+		{
+			"base_cost": 1000000000.0,
+			"category": "ai",
+			"cost_multiplier": 1.5,
+			"description": "Пишет код за вас. Пока что.",
+			"icon": "res://themes/ai_startup/sprites/ai.png",
+			"id": "ai_assistant",
+			"max_level": 5.0,
+			"name": "ИИ-ассистент",
+			"office_item": "ai_robot",
+			"type": "passive",
+			"value_per_level": 250000.0,
+			"visual_tier": 9.0
+		},
+		{
+			"base_cost": 1200.0,
+			"category": "tools",
+			"cost_multiplier": 1.2,
+			"description": "+5 к коду за клик",
+			"icon": "res://themes/ai_startup/sprites/ide.png",
+			"id": "ide",
+			"max_level": 50.0,
+			"name": "Автодополнение IDE",
+			"office_item": "ide_item",
+			"type": "active",
+			"value_per_level": 5.0
+		},
+		{
+			"base_cost": 10000.0,
+			"category": "team",
+			"cost_multiplier": 1.0,
+			"description": "Прямоугольный друг — раз в 5 мин кликает ×10",
+			"icon": "res://themes/ai_startup/sprites/characters/claude/pose_0.png",
+			"id": "claude_mascot",
+			"max_level": 1.0,
+			"name": "Клод (ИИ-маскот)",
+			"office_item": "claude_char",
+			"type": "special",
+			"value_per_level": 5.0,
+			"visual_tier": 2.0
+		}
+	],
+	"xp_icon": "res://themes/ai_startup/sprites/ui/xp_icon.png"
 }

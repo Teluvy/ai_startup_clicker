@@ -52,13 +52,20 @@ ai-startup-clicker/
 
 ### Admin (расстановка)
 - Открывается из **⚙️ Настройки → Admin**.
-- Режим `set_admin_drag_mode(true)`: все предметы + **грамоты** можно тащить мышкой/тачем.
-- Scale — слайдер для последнего выбранного.
-- **Сохранить** → `user://office_layout_override.json`.
+- Режим `set_admin_drag_mode(true)`: персонажи + **декор текущей комнаты** + грамоты.
+- **Сохранить** → подтверждение → пишет `user://theme_config.json` (и `res://` если доступен) + legacy override.
+- При старте `game_manager` грузит `user://theme_config.json`, если есть, иначе `res://themes/.../theme_config.json`.
+- **Отменить** → откат к снимку сессии (`begin_admin_session` / `cancel_admin_session`).
 
 ### Апгрейды / декор
-- Список в `theme_config.json` → `upgrades`, `decor_items`.
+- Каталог покупки: `theme_config.json` → `decor_items`.
+- **Декор по комнатам**: `rooms[].decor_items` (свои id, position, scale, z).
+- При смене комнаты `_sync_decor` показывает только декор этой комнаты (если куплен).
 - `office_item` id → ключ в `office_layout` (спрайт + x/y/scale/poses/room).
+
+### Версия
+- `project.godot` → `application/config/version`
+- В настройках внизу: `ProjectSettings.get_setting("application/config/version")`.
 
 ### Биржа идей
 - `ideas` в JSON, временные множители `temp_click_multiplier` / `temp_auto_multiplier`.
