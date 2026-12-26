@@ -383,14 +383,17 @@ func _sync_decor() -> void:
 			_place_node(node, float(pos.get("x", 0.5)), float(pos.get("y", 0.5)), sz)
 
 func _spawn_decor(def: Dictionary) -> void:
-	var path: String = def.get("sprite", def.get("icon", ""))
-	if path == "" or not ResourceLoader.exists(path):
-		return
-	var tex = load(path)
-	if not tex:
-		return
+	var path: String = str(def.get("sprite", def.get("icon", "")))
+	var tex = null
+	if path != "" and ResourceLoader.exists(path):
+		tex = load(path)
 	var tr := TextureRect.new()
-	tr.texture = tex
+	if tex:
+		tr.texture = tex
+	else:
+		# Placeholder so item remains editable in admin even if sprite missing
+		tr.custom_minimum_size = Vector2(64, 64)
+		tr.modulate = Color(0.6, 0.9, 0.6, 1.0)
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	var sc: float = float(def.get("scale", 1.0))
@@ -666,19 +669,54 @@ func load_layout_override() -> void:
 			d["position"] = {"x": float(dp[id].get("x", 0.5)), "y": float(dp[id].get("y", 0.5))}
 			d["scale"] = float(dp[id].get("scale", 1.0))
 
+
+func _is_office_character_id(id: String) -> bool:
+	# layout can also hold achievement positions (ach_*) — never treat as characters
+	if str(id).begins_with("ach_"):
+		return false
+	if achievement_nodes.has(id):
+		return false
+	if gm:
+		for a in gm.achievements_def:
+			if str(a.get("id", "")) == id:
+				return false
+	return true
+
 func admin_show_all_items() -> void:
+	# Characters: only current room (skip achievement keys stored in layout)
 	for id in layout.keys():
+		if not _is_office_character_id(str(id)):
+			continue
+		var conf: Dictionary = layout[id] if typeof(layout[id]) == TYPE_DICTIONARY else {}
+		var room := str(item_room.get(id, conf.get("room", "dev")))
+		if room != current_room:
+			if spawned_items.has(id):
+				spawned_items[id].visible = false
+			continue
 		if not spawned_items.has(id):
-			_spawn_item(id, layout[id])
-	# Only current room decor for editing
+			_spawn_item(id, conf)
+		if spawned_items.has(id):
+			spawned_items[id].visible = true
+	for id in spawned_items.keys():
+		var room2 := str(item_room.get(id, "dev"))
+		if spawned_items.has(id):
+			spawned_items[id].visible = (room2 == current_room)
+	# Decor: full list for current room (ignore owned in editor)
 	for id in spawned_decor.keys():
 		spawned_decor[id].queue_free()
 	spawned_decor.clear()
 	for d in get_current_room_decor():
-		var id: String = d.get("id", "")
-		if id != "":
-			_spawn_decor(d)
+		var did: String = str(d.get("id", ""))
+		if did == "":
+			continue
+		_spawn_decor(d)
+		if spawned_decor.has(did):
+			spawned_decor[did].visible = true
+			spawned_decor[did].mouse_filter = Control.MOUSE_FILTER_STOP
+			spawned_decor[did].modulate = Color(1.2, 1.15, 0.9, 1.0)
+	_apply_achievement_visibility()
 	_reposition_all()
+	_apply_room_visibility()
 
 func get_layout_json_text() -> String:
 	return JSON.stringify(export_layout_dict(), "\t")
@@ -687,24 +725,37 @@ func set_admin_drag_mode(enabled: bool) -> void:
 	admin_drag_mode = enabled
 	_drag_id = ""
 	if enabled:
-		admin_show_all_items()
 		roam_nodes.clear()
-	for id in spawned_items:
-		var n: Control = spawned_items[id]
-		n.mouse_filter = Control.MOUSE_FILTER_STOP if enabled else Control.MOUSE_FILTER_IGNORE
-		n.modulate = Color(1.2, 1.15, 0.9, 1.0) if enabled else Color(1, 1, 1, 1)
-		n.visible = true
-	for id in spawned_decor:
-		var n2: Control = spawned_decor[id]
-		n2.mouse_filter = Control.MOUSE_FILTER_STOP if enabled else Control.MOUSE_FILTER_IGNORE
-		n2.modulate = Color(1.2, 1.15, 0.9, 1.0) if enabled else Color(1, 1, 1, 1)
-		n2.visible = true
-	for id in achievement_nodes:
-		var n3: Control = achievement_nodes[id]
-		n3.mouse_filter = Control.MOUSE_FILTER_STOP if enabled else Control.MOUSE_FILTER_IGNORE
-		n3.modulate = Color(1.2, 1.15, 0.9, 1.0) if enabled else Color(1, 1, 1, 1)
-		n3.visible = true
-	if not enabled:
+		admin_show_all_items()
+		# Enable drag only on currently visible character/decor nodes
+		for id in spawned_items.keys():
+			if not spawned_items.has(id):
+				continue
+			var n: Control = spawned_items[id]
+			if n == null:
+				continue
+			var on := bool(n.visible)
+			n.mouse_filter = Control.MOUSE_FILTER_STOP if on else Control.MOUSE_FILTER_IGNORE
+			n.modulate = Color(1.2, 1.15, 0.9, 1.0) if on else Color(1, 1, 1, 1)
+		for id in spawned_decor.keys():
+			if not spawned_decor.has(id):
+				continue
+			var n2: Control = spawned_decor[id]
+			if n2 == null:
+				continue
+			n2.mouse_filter = Control.MOUSE_FILTER_STOP
+			n2.modulate = Color(1.2, 1.15, 0.9, 1.0)
+		_apply_achievement_visibility()
+	else:
+		for id in spawned_items:
+			spawned_items[id].mouse_filter = Control.MOUSE_FILTER_IGNORE
+			spawned_items[id].modulate = Color(1, 1, 1, 1)
+		for id in spawned_decor:
+			spawned_decor[id].mouse_filter = Control.MOUSE_FILTER_IGNORE
+			spawned_decor[id].modulate = Color(1, 1, 1, 1)
+		for id in achievement_nodes:
+			achievement_nodes[id].mouse_filter = Control.MOUSE_FILTER_IGNORE
+			achievement_nodes[id].modulate = Color(1, 1, 1, 1)
 		_sync_upgrade_items()
 		_sync_decor()
 		_apply_room_visibility()
@@ -838,19 +889,25 @@ func switch_room(room_id: String) -> void:
 	_apply_room_visibility()
 
 func _apply_room_visibility() -> void:
-	if admin_drag_mode:
-		for id in spawned_items:
-			spawned_items[id].visible = true
-		for id in spawned_decor:
-			spawned_decor[id].visible = true
-		return
-	if rooms_data.is_empty():
-		return
 	for id in spawned_items:
 		var room := str(item_room.get(id, "dev"))
 		spawned_items[id].visible = (room == current_room)
 	for id in spawned_decor:
 		spawned_decor[id].visible = true
+	_apply_achievement_visibility()
+
+func _apply_achievement_visibility() -> void:
+	var show_ach := (current_room == "management")
+	for id in achievement_nodes:
+		var n: Control = achievement_nodes[id]
+		n.visible = show_ach
+		if admin_drag_mode and show_ach:
+			n.mouse_filter = Control.MOUSE_FILTER_STOP
+			n.modulate = Color(1.2, 1.15, 0.9, 1.0)
+		elif not admin_drag_mode:
+			n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			if show_ach:
+				n.modulate = Color(1, 1, 1, 1)
 
 func get_rooms() -> Array:
 	return rooms_data

@@ -516,7 +516,7 @@ func _rebuild_bottom_nav() -> void:
 	decor_button.add_theme_color_override("font_color", Color(0.05, 0.15, 0.12))
 
 	var inv_btn := Button.new()
-	inv_btn.text = "📈 Инвестиции"
+	inv_btn.text = "Инвестиции"
 	inv_btn.custom_minimum_size = Vector2(120, 52)
 	inv_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	inv_btn.add_theme_stylebox_override("normal", _make_flat(Color(0.25, 0.45, 0.95), 3, 10, Vector2(3, 3)))
@@ -526,7 +526,7 @@ func _rebuild_bottom_nav() -> void:
 
 	# Secondary row
 	var proj_btn := Button.new()
-	proj_btn.text = "📋 Проекты"
+	proj_btn.text = "Проекты"
 	proj_btn.custom_minimum_size = Vector2(100, 42)
 	proj_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	proj_btn.add_theme_stylebox_override("normal", _make_flat(Color(0.55, 0.55, 0.7), 2, 8, Vector2(2, 2)))
@@ -535,7 +535,7 @@ func _rebuild_bottom_nav() -> void:
 	row2.add_child(proj_btn)
 
 	var ideas_btn := Button.new()
-	ideas_btn.text = "💡 Идеи"
+	ideas_btn.text = "Идеи"
 	ideas_btn.custom_minimum_size = Vector2(100, 42)
 	ideas_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ideas_btn.add_theme_stylebox_override("normal", _make_flat(Color(0.5, 0.6, 0.55), 2, 8, Vector2(2, 2)))
@@ -544,7 +544,7 @@ func _rebuild_bottom_nav() -> void:
 	row2.add_child(ideas_btn)
 
 	var skills_btn := Button.new()
-	skills_btn.text = "⚡ Навыки"
+	skills_btn.text = "Навыки"
 	skills_btn.custom_minimum_size = Vector2(100, 42)
 	skills_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	skills_btn.add_theme_stylebox_override("normal", _make_flat(Color(0.24, 0.35, 0.99), 2, 8, Vector2(2, 2)))
@@ -801,7 +801,7 @@ func _on_layout_item_moved(item_id: String, x: float, y: float) -> void:
 
 func _build_extra_panels() -> void:
 	var modal: Control = $ModalLayer/ModalRoot
-	_ideas_panel = _make_simple_panel(modal, "Биржа идей")
+	_ideas_panel = _make_simple_panel(modal, "Идеи")
 	_projects_panel = _make_simple_panel(modal, "Проекты")
 
 func _make_simple_panel(parent: Control, title_text: String) -> Panel:
@@ -847,7 +847,7 @@ func _make_simple_panel(parent: Control, title_text: String) -> Panel:
 	return panel
 
 func _build_investments_panel() -> void:
-	_invest_panel = _make_simple_panel($ModalLayer/ModalRoot, "📈 Инвестиции")
+	_invest_panel = _make_simple_panel($ModalLayer/ModalRoot, "Инвестиции")
 	if not gm.market_updated.is_connected(_on_market_ui_refresh):
 		gm.market_updated.connect(_on_market_ui_refresh)
 
@@ -983,7 +983,7 @@ func _on_ach_banner(ach_id: String, ach_name: String) -> void:
 	_show_toast("🏆 Достижение: %s" % ach_name, 3.0)
 
 func _build_skills_panel() -> void:
-	_skills_panel = _make_simple_panel($ModalLayer/ModalRoot, "⚡ Навыки основателя")
+	_skills_panel = _make_simple_panel($ModalLayer/ModalRoot, "Навыки основателя")
 
 func _toggle_skills() -> void:
 	_close_all_modals_soft()

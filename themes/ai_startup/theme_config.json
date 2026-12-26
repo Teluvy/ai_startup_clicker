@@ -8,19 +8,20 @@
 			"sprite": "res://themes/ai_startup/sprites/achievements/bronze_cert.png",
 			"threshold": 1000000.0,
 			"wall_position": {
-				"x": 0.187692303127713,
-				"y": 0.32648651599884
+				"x": 0.505000008477105,
+				"y": 0.328648638725281
 			}
 		},
 		{
 			"id": "ach_100m",
 			"name": "Сотня миллионов",
 			"reward_text": "🥈 Сотня миллионов",
+			"scale": 0.9,
 			"sprite": "res://themes/ai_startup/sprites/achievements/silver_cert.png",
 			"threshold": 100000000.0,
 			"wall_position": {
-				"x": 0.32,
-				"y": 0.27
+				"x": 0.60461540222168,
+				"y": 0.324054026603699
 			}
 		},
 		{
@@ -302,10 +303,15 @@
 		}
 	],
 	"office_layout": {
+		"ach_100m": {
+			"scale": 0.9,
+			"x": 0.60461540222168,
+			"y": 0.324054026603699
+		},
 		"ach_1m": {
 			"scale": 0.9,
-			"x": 0.187692303127713,
-			"y": 0.32648651599884
+			"x": 0.505000008477105,
+			"y": 0.328648638725281
 		},
 		"ai_robot": {
 			"icon": "res://themes/ai_startup/sprites/ai.png",
@@ -343,9 +349,9 @@
 		"coffee_item": {
 			"icon": "res://themes/ai_startup/sprites/coffee.png",
 			"room": "dev",
-			"scale": 0.55,
-			"x": 0.26,
-			"y": 0.56,
+			"scale": 0.8,
+			"x": 0.267179595099555,
+			"y": 0.559712886810303,
 			"z": 2.0
 		},
 		"cto_char": {
@@ -360,8 +366,8 @@
 			],
 			"room": "management",
 			"scale": 2.35,
-			"x": 0.45525631374783,
-			"y": 0.405658769607544,
+			"x": 0.291794840494792,
+			"y": 0.455388498306274,
 			"z": 3.0
 		},
 		"devops_char": {
@@ -384,8 +390,8 @@
 			"icon": "res://themes/ai_startup/sprites/ide.png",
 			"room": "dev",
 			"scale": 0.45,
-			"x": 0.77000003390842,
-			"y": 0.548918914794922,
+			"x": 0.841153801812066,
+			"y": 0.647297286987305,
 			"z": 2.0
 		},
 		"junior_char": {
@@ -489,7 +495,7 @@
 			"room": "management",
 			"scale": 0.82,
 			"x": 0.5,
-			"y": 0.35,
+			"y": 0.667837810516357,
 			"z": 3.0
 		}
 	},
@@ -537,8 +543,8 @@
 					"id": "plant",
 					"name": "Кактус",
 					"position": {
-						"x": 0.180769178602431,
-						"y": 0.774864864349365
+						"x": 0.673077053493924,
+						"y": 0.565135097503662
 					},
 					"scale": 1.0,
 					"sprite": "res://themes/ai_startup/sprites/plant.png",
@@ -552,8 +558,8 @@
 					"id": "whiteboard",
 					"name": "Доска с архитектурой",
 					"position": {
-						"x": 0.28,
-						"y": 0.62
+						"x": 0.476922946506076,
+						"y": 0.362432384490967
 					},
 					"scale": 1.0,
 					"sprite": "res://themes/ai_startup/sprites/whiteboard.png",
@@ -593,8 +599,8 @@
 					"id": "server_rack",
 					"name": "Серверная стойка",
 					"position": {
-						"x": 0.12,
-						"y": 0.7
+						"x": 0.947721523708767,
+						"y": 0.639854526519775
 					},
 					"scale": 1.0,
 					"sprite": "res://themes/ai_startup/sprites/server.png",
@@ -608,8 +614,8 @@
 					"id": "plant",
 					"name": "Кактус",
 					"position": {
-						"x": 0.28,
-						"y": 0.55
+						"x": 0.0980770534939236,
+						"y": 0.741351318359375
 					},
 					"scale": 1.0,
 					"sprite": "res://themes/ai_startup/sprites/plant.png",
@@ -650,8 +656,8 @@
 					"id": "rolex",
 					"name": "Rolex на стене",
 					"position": {
-						"x": 0.12,
-						"y": 0.75
+						"x": 0.565498352050781,
+						"y": 0.261704778671265
 					},
 					"scale": 1.0,
 					"sprite": "res://themes/ai_startup/sprites/rolex.png",
@@ -665,8 +671,8 @@
 					"id": "tesla",
 					"name": "Tesla в окне",
 					"position": {
-						"x": 0.28,
-						"y": 0.52
+						"x": 0.138461642795139,
+						"y": 0.405405378341675
 					},
 					"scale": 1.0,
 					"sprite": "res://themes/ai_startup/sprites/tesla.png",
@@ -695,8 +701,8 @@
 					"id": "whiteboard",
 					"name": "Доска с архитектурой",
 					"position": {
-						"x": 0.72,
-						"y": 0.62
+						"x": 0.734615410698785,
+						"y": 0.256486511230469
 					},
 					"scale": 1.0,
 					"sprite": "res://themes/ai_startup/sprites/whiteboard.png",
