@@ -287,10 +287,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = 70.0
-offset_right = -24.0
-offset_bottom = -24.0
+offset_left = 16.0
+offset_top = 56.0
+offset_right = -16.0
+offset_bottom = -110.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -308,6 +308,7 @@ theme_override_constants/margin_bottom = 12
 
 [node name="VBox" type="VBoxContainer" parent="ModalLayer/ModalRoot/DecorPanel/Margin" unique_id=1023112767]
 layout_mode = 2
+size_flags_vertical = 3
 theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="ModalLayer/ModalRoot/DecorPanel/Margin/VBox" unique_id=871083885]
@@ -323,7 +324,10 @@ text = "Закрыть"
 
 [node name="Scroll" type="ScrollContainer" parent="ModalLayer/ModalRoot/DecorPanel/Margin/VBox" unique_id=1271641411]
 layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
 
 [node name="DecorList" type="VBoxContainer" parent="ModalLayer/ModalRoot/DecorPanel/Margin/VBox/Scroll" unique_id=2129186161]
 layout_mode = 2

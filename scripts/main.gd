@@ -286,14 +286,42 @@ func _toggle_shop() -> void:
 	shop_panel.visible = not shop_panel.visible
 	if shop_panel.visible:
 		decor_panel.visible = false
+		var scroll: ScrollContainer = $ModalLayer/ModalRoot/ShopPanel/Margin/VBox/Scroll
+		var vbox: VBoxContainer = $ModalLayer/ModalRoot/ShopPanel/Margin/VBox
+		vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		_ensure_panel_scroll(scroll)
 		_update_shop_items()
 	_update_modal_layers()
+
+
+func _ensure_panel_scroll(scroll: ScrollContainer) -> void:
+	if scroll == null:
+		return
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	scroll.mouse_filter = Control.MOUSE_FILTER_STOP
+	# Touch: start drag on empty / PASS areas of children
+	scroll.scroll_deadzone = 16
+	for child in scroll.get_children():
+		if child is Control:
+			(child as Control).size_flags_vertical = 0
+			(child as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			(child as Control).mouse_filter = Control.MOUSE_FILTER_PASS
 
 func _toggle_decor() -> void:
 	decor_panel.visible = not decor_panel.visible
 	if decor_panel.visible:
 		shop_panel.visible = false
+		var scroll: ScrollContainer = $ModalLayer/ModalRoot/DecorPanel/Margin/VBox/Scroll
+		var vbox: VBoxContainer = $ModalLayer/ModalRoot/DecorPanel/Margin/VBox
+		vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		_ensure_panel_scroll(scroll)
 		_update_decor_items()
+		# Reset scroll to top so list is usable
+		if scroll:
+			scroll.scroll_vertical = 0
 	_update_modal_layers()
 
 
@@ -358,16 +386,21 @@ func _make_decor_row(def: Dictionary) -> PanelContainer:
 	style.shadow_size = 0
 	panel.add_theme_stylebox_override("panel", style)
 	panel.custom_minimum_size = Vector2(0, 80)
+	# PASS: swipe over the card goes to ScrollContainer; only buttons capture taps
+	panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	var margin := MarginContainer.new()
+	margin.mouse_filter = Control.MOUSE_FILTER_PASS
 	margin.add_theme_constant_override("margin_left", 10)
 	margin.add_theme_constant_override("margin_right", 10)
 	margin.add_theme_constant_override("margin_top", 8)
 	margin.add_theme_constant_override("margin_bottom", 8)
 	panel.add_child(margin)
 	var hbox := HBoxContainer.new()
+	hbox.mouse_filter = Control.MOUSE_FILTER_PASS
 	hbox.add_theme_constant_override("separation", 12)
 	margin.add_child(hbox)
 	var icon := TextureRect.new()
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon.custom_minimum_size = Vector2(56, 56)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -376,12 +409,15 @@ func _make_decor_row(def: Dictionary) -> PanelContainer:
 		icon.texture = load(path)
 	hbox.add_child(icon)
 	var info := VBoxContainer.new()
+	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var name_l := Label.new()
+	name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	name_l.text = def.get("name", "")
 	name_l.add_theme_font_size_override("font_size", 17)
 	name_l.add_theme_color_override("font_color", Color(0.1, 0.11, 0.18))
 	var desc_l := Label.new()
+	desc_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	desc_l.text = def.get("description", "")
 	desc_l.add_theme_font_size_override("font_size", 12)
 	desc_l.add_theme_color_override("font_color", Color(0.4, 0.4, 0.45))
@@ -389,13 +425,16 @@ func _make_decor_row(def: Dictionary) -> PanelContainer:
 	info.add_child(desc_l)
 	hbox.add_child(info)
 	var buy_col := VBoxContainer.new()
+	buy_col.mouse_filter = Control.MOUSE_FILTER_PASS
 	var cost_l := Label.new()
 	cost_l.name = "Cost"
+	cost_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cost_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	cost_l.add_theme_font_size_override("font_size", 13)
 	cost_l.add_theme_color_override("font_color", Color(0.1, 0.11, 0.18))
 	var buy_btn := Button.new()
 	buy_btn.name = "BuyBtn"
+	buy_btn.mouse_filter = Control.MOUSE_FILTER_STOP
 	buy_btn.custom_minimum_size = Vector2(100, 36)
 	buy_btn.text = "Купить"
 	buy_btn.add_theme_stylebox_override("normal", _make_flat(Color(0.24, 0.35, 1.0), 3, 6, Vector2(2, 2)))
@@ -407,6 +446,7 @@ func _make_decor_row(def: Dictionary) -> PanelContainer:
 	)
 	var sell_btn := Button.new()
 	sell_btn.name = "SellBtn"
+	sell_btn.mouse_filter = Control.MOUSE_FILTER_STOP
 	sell_btn.custom_minimum_size = Vector2(100, 36)
 	sell_btn.text = "Убрать"
 	sell_btn.visible = false
