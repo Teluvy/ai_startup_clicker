@@ -34,7 +34,16 @@ var achievement_nodes: Dictionary = {}  # id -> TextureRect
 var room_decor_defs: Dictionary = {}  # room_id -> Array of decor dicts
 var _admin_snapshot: Dictionary = {}  # for cancel
 
+func _ready() -> void:
+	# Design canvas is 720x1280 with stretch aspect=keep — identical on all devices
+	resized.connect(_on_office_resized)
+	call_deferred("_reposition_all")
+
+func _on_office_resized() -> void:
+	_reposition_all()
+
 func setup(manager: GameManager) -> void:
+	# Re-layout after first frame so size matches design resolution (720x1280)
 	gm = manager
 	theme_data = gm.theme_data
 	layout = theme_data.get("office_layout", {})
@@ -200,6 +209,8 @@ func _apply_background_id(bg_id: String) -> void:
 	var tex = load(path)
 	if tex and bg_rect:
 		bg_rect.texture = tex
+		bg_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bg_rect.stretch_mode = TextureRect.STRETCH_SCALE
 
 func set_manual_background(bg_id: String) -> void:
 	manual_bg_override = bg_id
@@ -1014,6 +1025,8 @@ func switch_room(room_id: String) -> void:
 				var tex = load(bg)
 				if tex and bg_rect:
 					bg_rect.texture = tex
+					bg_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+					bg_rect.stretch_mode = TextureRect.STRETCH_SCALE
 			break
 	_update_tier_label()
 	# Clear decor and respawn for this room

@@ -5,3 +5,7 @@ res://scripts/number_formatter.gd
 res://scripts/office_manager.gd
 res://scripts/save_system.gd
 res://scripts/upgrade_item.gd
+res://PROJECT.md
+res://scenes/floating_text.tscn
+res://scenes/main.tscn
+res://scenes/upgrade_item.tscn

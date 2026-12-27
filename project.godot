@@ -26,7 +26,8 @@ config/icon="res://themes/ai_startup/sprites/code_icon.png"
 window/size/viewport_width=720
 window/size/viewport_height=1280
 window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
+window/stretch/aspect="keep"
+window/stretch/scale_mode="fractional"
 window/handheld/orientation=1
 
 [input]
